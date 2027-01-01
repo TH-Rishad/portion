@@ -14,7 +14,7 @@ Open [localhost:4173](http://localhost:4173) in a current browser. The checked-i
 
 ## Start a profile
 
-1. Choose **This device** for local use, or follow the [Google Drive setup guide](public/setup.html) for optional sync. Read the formatted guide at [localhost:4173/setup.html](http://localhost:4173/setup.html) after launching.
+1. Choose **This device** for local use, or follow the [Google Drive setup guide](SETUP.md) for optional sync. Read the formatted guide at [localhost:4173/setup.html](http://localhost:4173/setup.html) after launching.
 2. Choose a display name and unique passphrase. Save it securely. There is no recovery service.
 3. If migrating from the original tracker, export the JSON under **My targets → Export data**. Choose **Import an existing Portion diary** while creating a new profile. The previous installation stays independent.
 4. Set your targets or use the reference values until ready. Start with the editable sample food library. Your profile starts without meal records.
@@ -42,7 +42,7 @@ The build recreates `docs/` from `app/` and `public/`. Commit generated changes 
 
 No custom domain is required. Keep the repository private and Pages disabled until you are ready. On an eligible plan choose **Settings → Pages → Deploy from a branch → main → /docs**. The project URL normally follows `https://OWNER.github.io/portion/`. GitHub Free supports Pages from public repositories. A private source repository generally needs a paid plan for Pages, and the published site can be public. An alternative is a static host connected to the private repo, with `npm ci && npm run build` and output folder `docs`. Prefer a dedicated HTTPS origin for a sensitive app. Other projects served from the same hostname share the browser storage and OAuth origin.
 
-For home screen use, open the hosted URL in Safari on iPhone or Chrome on Android and add it to the home screen. This installs a web app icon with an offline shell. Live home-screen widgets, App Store packages, automatic step imports and background cloud jobs are outside this version.
+For home screen use, open the hosted URL in Safari on iPhone or Chrome on Android and add it to the home screen. Select **Compact Today** to remember a condensed view for this browser. The optional shortcut URL ends in `/#today`. Home-screen installation gives you a web app icon with an offline shell. Live home-screen widgets, App Store packages, automatic step imports and background cloud jobs are outside this version.
 
 ## Storage and limitations
 

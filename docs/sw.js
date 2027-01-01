@@ -1,4 +1,4 @@
-const cache="portion-77190d4c5f546c8e"+'-'+self.registration.scope;
+const cache="portion-d88895fba0fae45c"+'-'+self.registration.scope;
 const files=["./400Regular.woff","./700Bold.woff","./OFL.txt","./config.js","./favicon.svg","./index.html","./main.css","./main.js","./main.js.LEGAL.txt","./manifest.webmanifest","./portion-180.png","./portion-192.png","./portion-512.png","./setup.html"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(files))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('portion-')&&k.endsWith('-'+self.registration.scope)&&k!==cache).map(k=>caches.delete(k))))));
