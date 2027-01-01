@@ -1,4 +1,24 @@
-export const modes = ['Strength', 'Cardio', 'Other']
+export const movements = {
+  Chest: ['Dumbbell bench press', 'Incline dumbbell press'],
+  Shoulders: ['Shoulder press', 'Lateral raise'],
+  Arms: ['Bicep curl', 'Tricep pushdown'],
+  Back: ['Lat pulldown', 'Seated row', 'Deadlift'],
+  Legs: ['Leg curl', 'Leg extension', 'Leg press'],
+  Core: ['Seated crunch'],
+}
+export function resizeSets(sets, count) {
+  if (!Number.isInteger(count) || count < 1 || count > 99) throw Error('Choose 1 to 99 sets.')
+  return Array.from({ length: count }, (_, i) => {
+    const old = sets[i]
+    return {
+      reps: old?.reps ?? '',
+      kg: old ? old.kg : (sets.at(-1)?.kg ?? null),
+      rest: i === count - 1 ? null : (old?.rest ?? null),
+    }
+  })
+}
+export const restTime = (n) =>
+  n == null ? '—' : Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0')
 const whole = (v, max) => Number.isInteger(v) && v > 0 && v <= max
 const load = (v, max) => Number.isFinite(v) && v >= 0 && v <= max
 const named = (v) => typeof v === 'string' && !!v.trim() && v.length <= 100
@@ -6,21 +26,27 @@ export function validSession(x) {
   return (
     !!x &&
     named(x.id) &&
-    modes.includes(x.type) &&
+    x.type === 'Strength' &&
     named(x.title) &&
     whole(x.minutes, 1440) &&
     typeof x.note === 'string' &&
     x.note.length <= 1500 &&
-    (x.distance === null || (x.type === 'Cardio' && load(x.distance, 2000))) &&
     Array.isArray(x.exercises) &&
-    (x.type === 'Strength' || !x.exercises.length) &&
+    x.exercises.length > 0 &&
     x.exercises.every(
       (e) =>
         e &&
         named(e.name) &&
         Array.isArray(e.sets) &&
         e.sets.length > 0 &&
-        e.sets.every((t) => t && whole(t.reps, 10000) && load(t.kg, 5000)),
+        e.sets.every(
+          (t, i) =>
+            t &&
+            whole(t.reps, 10000) &&
+            (t.kg == null || load(t.kg, 5000)) &&
+            (t.rest == null ||
+              (i < e.sets.length - 1 && Number.isInteger(t.rest) && load(t.rest, 86400))),
+        ),
     )
   )
 }
@@ -50,20 +76,22 @@ export function saveTraining(s, day, id, entry) {
   if (!items.length) delete s.workouts[day]
 }
 export function trainingStats(s, days) {
-  const stats = { days: 0, sessions: 0, lifts: 0, minutes: 0, sets: 0, reps: 0, volume: 0, km: 0 }
+  const stats = { days: 0, sessions: 0, minutes: 0, sets: 0, reps: 0, volume: 0, rest: 0, intervals: 0 }
   for (const day of days) {
     const items = s.workouts?.[day] || []
     if (items.length) stats.days++
     for (const x of items) {
       stats.sessions++
-      if (x.type === 'Strength') stats.lifts++
       stats.minutes += x.minutes
-      stats.km += x.distance || 0
       for (const e of x.exercises)
         for (const set of e.sets) {
           stats.sets++
           stats.reps += set.reps
-          stats.volume += set.kg * set.reps
+          stats.volume += (set.kg ?? 0) * set.reps
+          if (set.rest != null) {
+            stats.rest += set.rest
+            stats.intervals++
+          }
         }
     }
   }
@@ -85,13 +113,13 @@ export function exerciseHistory(s, through) {
         if (!records.has(key)) records.set(key, { key, name, days: [] })
         const { days } = records.get(key)
         if (days.at(-1)?.date !== d)
-          days.push({ date: d, sets: 0, reps: 0, volume: 0, kg: 0, topReps: 0 })
+          days.push({ date: d, sets: 0, reps: 0, volume: 0, kg: null, topReps: 0 })
         const item = days.at(-1)
         for (const { kg, reps } of e.sets) {
           item.sets++
           item.reps += reps
-          item.volume += kg * reps
-          if (kg > item.kg || (kg === item.kg && reps > item.topReps)) {
+          item.volume += (kg ?? 0) * reps
+          if ((kg ?? -1) > (item.kg ?? -1) || ((kg ?? -1) === (item.kg ?? -1) && reps > item.topReps)) {
             item.kg = kg
             item.topReps = reps
           }

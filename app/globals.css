@@ -2147,3 +2147,37 @@ details p {
     flex-wrap: wrap;
   }
 }
+.setCount {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.setCount select {
+  width: 80px;
+}
+.setRow {
+  grid-template-columns: 24px 1fr 1fr 1.25fr;
+}
+.setRow input {
+  padding: 10px 7px;
+}
+.setRow small {
+  font-size: 0.78rem;
+}
+.setList {
+  grid-template-columns: minmax(0, 1fr);
+}
+.setSummary {
+  display: grid;
+  grid-template-columns: 0.55fr 1fr 1fr 1.2fr;
+  gap: 8px 5px;
+  padding: 14px;
+  margin-top: 9px;
+  background: #f2f6f4;
+  border-radius: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.setSummary > div {
+  display: contents;
+}

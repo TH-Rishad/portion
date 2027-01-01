@@ -1,9 +1,17 @@
 import { useState } from 'react'
 import { Dumbbell, Plus, X, Pencil, RotateCcw, Trash2 } from 'lucide-react'
-import { useApp, Header, Dates, Dialog, Field, Qty, Tabs, pretty, today, fmt, uid, IconBtn } from './ui'
+import { useApp, Header, Dates, Dialog, Field, Qty, pretty, today, fmt, uid, IconBtn } from './ui'
 import { week } from './model'
 import { Steps } from './steps'
-import { modes, validSession, saveTraining, trainingStats, exerciseHistory } from './training'
+import {
+  movements,
+  resizeSets,
+  restTime,
+  validSession,
+  saveTraining,
+  trainingStats,
+  exerciseHistory,
+} from './training'
 
 export function TrainingCard({ days }) {
   const { day, s, go, open } = useApp()
@@ -25,8 +33,8 @@ export function TrainingCard({ days }) {
             {days ? ' · ' + a.days + ' active days' : ''}
           </strong>
           <small>
-            {a.lifts} strength · {fmt(a.sets)} sets · {fmt(a.reps)} reps · {fmt(a.volume)} kg lifted ·{' '}
-            {fmt(a.km, 2)} km
+            {fmt(a.sets)} sets · {fmt(a.reps)} reps · {fmt(a.volume)} kg lifted
+            {a.intervals > 0 && ' · ' + restTime(a.rest) + ' recorded rest (m:ss)'}
           </small>
         </>
       ) : (
@@ -80,7 +88,8 @@ function LiftHistory() {
             />
           </span>
           <small>
-            Top set · {t.topReps} × {t.kg ? fmt(t.kg, 2) + ' kg' : 'bodyweight'}
+            Top set · {t.topReps} ×{' '}
+            {t.kg == null ? 'load unlogged' : t.kg ? fmt(t.kg, 2) + ' kg' : 'bodyweight'}
           </small>
         </button>
       ))}
@@ -136,7 +145,7 @@ export function Exercise() {
                 [stats.minutes, 'Minutes'],
                 [stats.sets, 'Sets'],
                 [stats.volume, 'kg lifted'],
-                [stats.km, 'km'],
+                [stats.reps, 'Reps'],
               ].map(([v, k]) => (
                 <div key={k}>
                   <b>{fmt(v, 2)}</b>
@@ -145,10 +154,16 @@ export function Exercise() {
               ))}
             </div>
             <small>
-              {stats.lifts} strength sessions
-              {s.profile?.lifts > 0 ? ' of ' + s.profile.lifts + ' planned' : ''} · {fmt(stats.reps)}{' '}
-              reps. Lifted weight counts external load × reps. Steps and exercise do not increase your
-              calorie target.
+              {stats.sessions} strength sessions
+              {s.profile?.lifts > 0 ? ' of ' + s.profile.lifts + ' planned' : ''}.
+              {stats.intervals > 0 &&
+                ' Recorded rest ' +
+                  restTime(stats.rest) +
+                  ' across ' +
+                  stats.intervals +
+                  ' intervals.'}{' '}
+              Volume uses logged external load × reps. Exercise and steps leave your calorie target
+              unchanged.
             </small>
           </section>
           <div className="row sectionTitle">
@@ -160,7 +175,7 @@ export function Exercise() {
               <h3>{allowed ? 'No workouts logged' : 'Future date'}</h3>
               <p>
                 {allowed
-                  ? 'Record a gym session, walk, run or other activity. You can add strength exercises set by set.'
+                  ? 'Choose your lifts, then log the reps, weight and rest between sets for each exercise.'
                   : 'Select today or a past day to log a completed workout.'}
               </p>
             </div>
@@ -173,17 +188,24 @@ export function Exercise() {
                   <Pencil size={16} /> Edit
                 </button>
               </div>
-              <strong>
-                {x.type} · {x.minutes} min{x.distance !== null ? ' · ' + fmt(x.distance, 2) + ' km' : ''}
-              </strong>
+              <strong>Resistance training · {x.minutes} min</strong>
               {x.exercises.map((e, i) => (
                 <div key={i}>
                   <b>{e.name}</b>
-                  <p>
-                    {e.sets
-                      .map((t) => t.reps + ' × ' + (t.kg ? fmt(t.kg, 2) + ' kg' : 'bodyweight'))
-                      .join(' · ')}
-                  </p>
+                  <div className="setSummary">
+                    <small>Set</small>
+                    <small>Reps</small>
+                    <small>kg</small>
+                    <small>Rest after</small>
+                    {e.sets.map((t, j) => (
+                      <div key={j}>
+                        <b>{j + 1}</b>
+                        <span>{t.reps}</span>
+                        <span>{t.kg == null ? '—' : fmt(t.kg, 2)}</span>
+                        <span>{restTime(t.rest)}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
               {x.note && <p>{x.note}</p>}
@@ -220,30 +242,175 @@ export function Exercise() {
     </>
   )
 }
+function Movement({ exercise: e, index: i, history, update, remove }) {
+  const preset = Object.values(movements).flat()
+  const extra = history.filter((name) => !preset.includes(name))
+  const [custom, toggle] = useState(!!e.name && !preset.includes(e.name) && !extra.includes(e.name))
+  function resize(n) {
+    if (
+      n < e.sets.length &&
+      e.sets.slice(n).some((t) => t.reps !== '' || t.kg != null || t.rest != null) &&
+      !window.confirm('Remove the final ' + (e.sets.length - n) + ' sets and their rest intervals?')
+    )
+      return
+    update({ sets: resizeSets(e.sets, n) })
+  }
+  return (
+    <section className="setList">
+      <div className="row">
+        <b>Exercise {i + 1}</b>
+        <IconBtn icon={X} label={'Remove exercise ' + (i + 1)} onClick={remove} />
+      </div>
+      <select
+        aria-label={'Choose exercise ' + (i + 1)}
+        value={custom ? '__custom' : e.name}
+        onChange={(event) => {
+          const v = event.target.value
+          toggle(v === '__custom')
+          update({ name: v === '__custom' ? '' : v })
+        }}
+      >
+        <option value="" disabled>
+          Choose an exercise
+        </option>
+        {Object.entries(movements).map(([group, items]) => (
+          <optgroup label={group} key={group}>
+            {items.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </optgroup>
+        ))}
+        {extra.length > 0 && (
+          <optgroup label="Your exercises">
+            {extra.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </optgroup>
+        )}
+        <option value="__custom">Custom resistance exercise…</option>
+      </select>
+      {custom && (
+        <input
+          aria-label="Custom resistance exercise"
+          maxLength={100}
+          placeholder="Exercise name"
+          value={e.name}
+          onChange={(a) => update({ name: a.target.value })}
+        />
+      )}
+      <div className="row">
+        <label className="setCount">
+          Sets{' '}
+          <select
+            aria-label={'Set count for exercise ' + (i + 1)}
+            value={e.sets.length}
+            onChange={(a) => resize(+a.target.value)}
+          >
+            {Array.from({ length: 99 }, (_, k) => (
+              <option key={k}>{k + 1}</option>
+            ))}
+          </select>
+        </label>
+        <button
+          className="link"
+          disabled={e.sets.length >= 99}
+          onClick={() => resize(e.sets.length + 1)}
+        >
+          <Plus size={15} />
+          Add set
+        </button>
+      </div>
+      <div className="setRow">
+        <small>Set</small>
+        <small>Reps</small>
+        <small>kg</small>
+        <small>Rest after (s)</small>
+      </div>
+      {e.sets.map((t, j) => {
+        const edit = (fields) =>
+          update({ sets: e.sets.map((a, k) => (j === k ? { ...a, ...fields } : a)) })
+        const label = 'Set ' + (j + 1)
+        return (
+          <div className="setRow" key={j}>
+            <b>{j + 1}</b>
+            <Qty
+              label={label + ' reps'}
+              min={1}
+              step={1}
+              max={10000}
+              value={t.reps}
+              onChange={(reps) => edit({ reps })}
+            />
+            <Qty
+              label={label + ' kg'}
+              value={t.kg ?? ''}
+              max={5000}
+              onChange={(kg) => edit({ kg: kg === '' ? null : kg })}
+            />
+            {j < e.sets.length - 1 ? (
+              <Qty
+                label={'Rest after set ' + (j + 1) + ' in seconds'}
+                step={1}
+                max={86400}
+                value={t.rest ?? ''}
+                onChange={(rest) => edit({ rest: rest === '' ? null : rest })}
+              />
+            ) : (
+              <small>Finished</small>
+            )}
+          </div>
+        )
+      })}
+      {e.sets.length > 1 && (
+        <button
+          className="link"
+          onClick={() =>
+            update({
+              sets: e.sets.map((t, i) =>
+                i
+                  ? {
+                      ...t,
+                      reps: t.reps === '' ? e.sets[0].reps : t.reps,
+                      kg: t.kg ?? e.sets[0].kg,
+                      rest: i === e.sets.length - 1 ? null : (t.rest ?? e.sets[0].rest),
+                    }
+                  : t,
+              ),
+            })
+          }
+        >
+          Fill blanks from set 1
+        </button>
+      )}
+    </section>
+  )
+}
 export function WorkoutEditor() {
   const { day, s, modal, close, commit } = useApp()
+  const empty = () => ({ name: '', sets: resizeSets([], 3) })
   const [x, set] = useState(
     () =>
       modal.entry || {
         type: 'Strength',
         title: '',
         minutes: s.profile?.minutes || '',
-        distance: '',
-        exercises: [],
+        exercises: [empty()],
         ...modal.copy,
         id: uid(),
         note: '',
       },
   )
+  const [keys, items] = useState(() => x.exercises.map(() => uid()))
   const [confirm, ask] = useState(false)
-  const patch = (changes) => set({ ...x, ...changes })
-  const change = (i, fields) =>
-    patch({ exercises: x.exercises.map((e, j) => (j === i ? { ...e, ...fields } : e)) })
+  const patch = (changes) => {
+    ask(false)
+    set({ ...x, ...changes })
+  }
+  const history = exerciseHistory(s, day).map((l) => l.name)
   const clean = {
     ...x,
-    title: x.title.trim() || x.type,
-    distance: x.type === 'Cardio' && x.distance !== '' ? x.distance : null,
-    exercises: x.type === 'Strength' ? x.exercises : [],
+    title: x.title.trim() || 'Resistance training',
+    exercises: x.exercises.map((e) => ({ ...e, name: e.name.trim() })),
   }
   function save(remove = false) {
     if (day > today() || (!remove && !validSession(clean))) return
@@ -273,22 +440,15 @@ export function WorkoutEditor() {
         </>
       }
     >
-      <Tabs options={modes} value={modes.indexOf(x.type)} onChange={(i) => patch({ type: modes[i] })} />
-      <Field label="Workout name">
-        <input
-          maxLength={100}
-          value={x.title}
-          placeholder={
-            x.type === 'Strength'
-              ? 'e.g. Upper body'
-              : x.type === 'Cardio'
-                ? 'e.g. Evening walk'
-                : 'e.g. Yoga'
-          }
-          onChange={(e) => patch({ title: e.target.value })}
-        />
-      </Field>
       <div className="fields two">
+        <Field label="Workout name">
+          <input
+            maxLength={100}
+            value={x.title}
+            placeholder="e.g. Push day"
+            onChange={(e) => patch({ title: e.target.value })}
+          />
+        </Field>
         <Field label="Duration (minutes)">
           <Qty
             value={x.minutes}
@@ -298,92 +458,49 @@ export function WorkoutEditor() {
             onChange={(minutes) => patch({ minutes })}
           />
         </Field>
-        {x.type === 'Cardio' && (
-          <Field label="Distance (km, optional)">
-            <Qty value={x.distance ?? ''} max={2000} onChange={(distance) => patch({ distance })} />
-          </Field>
-        )}
       </div>
-      {x.type === 'Strength' && (
-        <>
-          <small>
-            Optional set details. Enter 0 kg for bodyweight, or use the total external load per rep.
-          </small>
-          <datalist id="previousExercises">
-            {exerciseHistory(s, day).map((l) => (
-              <option key={l.key} value={l.name} />
-            ))}
-          </datalist>
-          {x.exercises.map((e, i) => (
-            <section className="setList" key={i}>
-              <div className="flex">
-                <input
-                  className="grow"
-                  maxLength={100}
-                  list="previousExercises"
-                  aria-label={'Exercise ' + (i + 1)}
-                  value={e.name}
-                  placeholder="Exercise name"
-                  onChange={(a) => change(i, { name: a.target.value })}
-                />
-                <IconBtn
-                  icon={X}
-                  label="Remove exercise"
-                  onClick={() => patch({ exercises: x.exercises.filter((_, j) => j !== i) })}
-                />
-              </div>
-              <div className="setRow">
-                <small>Set</small>
-                <small>Reps</small>
-                <small>Load (kg)</small>
-              </div>
-              {e.sets.map((t, j) => {
-                const edit = (fields) =>
-                  change(i, { sets: e.sets.map((a, k) => (j === k ? { ...a, ...fields } : a)) })
-                return (
-                  <div key={j} className="setRow">
-                    <b>{j + 1}</b>
-                    <Qty
-                      label={'Set ' + (j + 1) + ' reps'}
-                      min={1}
-                      step={1}
-                      value={t.reps}
-                      onChange={(reps) => edit({ reps })}
-                    />
-                    <Qty label={'Set ' + (j + 1) + ' kg'} value={t.kg} onChange={(kg) => edit({ kg })} />
-                    {e.sets.length > 1 && (
-                      <IconBtn
-                        label="Remove set"
-                        icon={X}
-                        onClick={() => change(i, { sets: e.sets.filter((_, k) => k !== j) })}
-                      />
-                    )}
-                  </div>
-                )
-              })}
-              <button
-                className="link"
-                onClick={() => change(i, { sets: [...e.sets, { ...e.sets.at(-1) }] })}
-              >
-                <Plus size={16} /> Add set
-              </button>
-            </section>
-          ))}
-          <button
-            className="btn"
-            onClick={() =>
-              patch({ exercises: [...x.exercises, { name: '', sets: [{ reps: '', kg: 0 }] }] })
-            }
-          >
-            <Plus size={17} /> Add exercise
-          </button>
-        </>
-      )}
+      <small>
+        Enter reps for each set. Weight and rest are optional. Use the combined weight for two dumbbells,
+        or 0 kg for bodyweight. Enter rest in seconds between sets.
+      </small>
+      {x.exercises.map((e, i) => (
+        <Movement
+          key={keys[i]}
+          index={i}
+          exercise={e}
+          history={history}
+          update={(fields) =>
+            patch({ exercises: x.exercises.map((a, j) => (i === j ? { ...a, ...fields } : a)) })
+          }
+          remove={() => {
+            if (
+              e.sets.some((t) => t.reps !== '' || t.kg != null || t.rest != null) &&
+              !window.confirm('Remove this exercise and its sets?')
+            )
+              return
+            items(keys.filter((_, j) => i !== j))
+            patch({ exercises: x.exercises.filter((_, j) => i !== j) })
+          }}
+        />
+      ))}
+      <button
+        className="btn"
+        onClick={() => {
+          items([...keys, uid()])
+          patch({ exercises: [...x.exercises, empty()] })
+        }}
+      >
+        <Plus size={17} />
+        Add exercise
+      </button>
       <Field label="Notes">
         <textarea maxLength={1500} value={x.note} onChange={(e) => patch({ note: e.target.value })} />
       </Field>
       {!validSession(clean) && (
-        <small>Enter whole minutes and complete any exercise names, reps and weights.</small>
+        <small>
+          Choose an exercise, enter whole minutes and complete the reps for each set. Rest must be a
+          whole number of seconds.
+        </small>
       )}
     </Dialog>
   )

@@ -29,8 +29,10 @@ export function monthRows(s, days) {
       training.reps,
       'kg lifted',
       rounded(training.volume),
-      'km',
-      rounded(training.km),
+      'Rest recorded (seconds)',
+      training.intervals ? training.rest : '',
+      'Intervals recorded',
+      training.intervals,
     ],
     ['Food days logged', count, 'Calendar days', days.length],
     ['Days using reference values', logged.filter((d) => !target(s, d)).length],
@@ -103,7 +105,8 @@ export function monthRows(s, days) {
       'Strength sets',
       'Reps',
       'kg lifted',
-      'km',
+      'Rest recorded (seconds)',
+      'Intervals recorded',
     ],
   )
   for (const d of days) {
@@ -115,8 +118,16 @@ export function monthRows(s, days) {
       ...(logged.includes(d) ? dayTotal(s, d).map(rounded) : labels.map(() => '')),
       ...(target(s, d)?.n || defaults),
       ...(t.sessions
-        ? [t.sessions, t.minutes, t.sets, t.reps, rounded(t.volume), rounded(t.km)]
-        : Array(6).fill('')),
+        ? [
+            t.sessions,
+            t.minutes,
+            t.sets,
+            t.reps,
+            rounded(t.volume),
+            t.intervals ? t.rest : '',
+            t.intervals,
+          ]
+        : Array(7).fill('')),
     ])
   }
   return rows

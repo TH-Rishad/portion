@@ -23,9 +23,11 @@ Open [localhost:4173](http://localhost:4173) in a current browser. The checked-i
 
 ## Exercise and steps
 
-Open **Exercise** and select a date. Log strength training with minutes alone or add exercises with individual sets, reps and weight. Use zero for bodyweight. **Add set** copies the previous row for quick changes. Cardio accepts an optional distance in km. Use **Other** for mobility and similar sessions. Repeat a previous session to review it before saving. To remove a workout, choose **Edit → Delete → Confirm deletion**.
+Open **Exercise → Log workout** and select a resistance exercise. Choose how many sets you performed and enter the reps per set. Enter optional total external weight in kilograms and rest in seconds after each set except the last. For two dumbbells, enter their combined weight. A blank weight is unknown, and zero means bodyweight. Use **Fill blanks from set 1** for repeated values. Add another exercise or save the session. You can also enter custom resistance movements.
 
-Strength history shows the last eight training days per exercise, including your heaviest set, reps and training volume. The week starts on Monday. Reports show training days, sessions, minutes, sets, reps, external load multiplied by reps, and distance. Steps are a separate daily total. Neither steps nor exercise entries change calorie targets. Activity is already part of the target estimate.
+For example, log three sets of dumbbell bench press with 12, 10 and 8 reps. After sets one and two enter 75 and 120 seconds respectively. The saved workout shows 1:15 and 2:00. Rest is included in session duration. Repeat a previous workout to review it before saving. To remove one, choose **Edit → Delete → Confirm deletion**.
+
+Strength history shows the last eight training days per exercise, including your heaviest set, reps and training volume. The week starts on Monday. Reports show training days, sessions, minutes, sets, reps, external load multiplied by reps, and recorded rest. Steps are a separate daily total. Neither steps nor exercise entries change calorie targets. Activity is already part of the target estimate.
 
 ## Add a day to an existing diary
 

@@ -114,39 +114,47 @@ test('workouts round trip, edits, deletions and reports stay independent from fo
       },
     ],
     note: '',
-    distance: null,
   }
-  const run = {
+  const second = {
     ...lift,
     id: 'b',
-    type: 'Cardio',
-    title: 'Run',
+    title: 'Lower',
     minutes: 25,
-    distance: 4.3,
-    exercises: [],
+    exercises: [
+      {
+        name: 'Leg press',
+        sets: [
+          { kg: 80, reps: 12, rest: 90 },
+          { kg: 90, reps: 8, rest: 135 },
+          { kg: 100, reps: 6 },
+        ],
+      },
+    ],
   }
   assert(!validSession({ ...lift, minutes: 0 }))
   assert(!validSession({ ...lift, exercises: [{ name: 'Squat', sets: [{ kg: -1, reps: 5 }] }] }))
-  assert(!validSession({ ...run, distance: -1 }))
-  assert.throws(() => validate({ ...s, workouts: { [day]: [run, run] } }))
+  assert(!validSession({ ...lift, type: 'Cardio' }))
+  assert.throws(() => validate({ ...s, workouts: { [day]: [second, second] } }))
   saveTraining(s, day, 'a', lift)
   saveTraining(s, day, 'a', { ...lift, minutes: 40 })
-  saveTraining(s, other, 'b', run)
+  saveTraining(s, other, 'b', second)
   const { key, record } = await makeProfile('Test', crypto.randomUUID(), false, s)
   const loaded = validate(await unseal(key, record))
   assert.deepEqual(trainingStats(loaded, days), {
     days: 2,
     sessions: 2,
-    lifts: 1,
     minutes: 65,
-    sets: 2,
-    reps: 18,
-    volume: 80,
-    km: 4.3,
+    sets: 5,
+    reps: 44,
+    volume: 2360,
+    rest: 225,
+    intervals: 2,
   })
   const rows = monthRows(loaded, days)
   assert.equal(rows.find((r) => r[0] === 'Workout days')[1], 2)
-  assert.deepEqual(rows.find((r) => r[0] === day).slice(-6), [1, 40, 2, 18, 80, 0])
+  assert.deepEqual(rows.find((r) => r[0] === other).slice(-7), [1, 25, 3, 26, 2280, 225, 2])
+  assert.deepEqual(loaded.workouts[other][0].exercises, second.exercises)
+  assert.deepEqual(rows.find((r) => r[0] === day).slice(-7), [1, 40, 2, 18, 80, '', 0])
   assert.equal(rows.find((r) => r[0] === 'Food days logged')[1], 0)
   assert.equal(rows.find((r) => r[0] === 'Steps recorded')[1], '')
   saveTraining(loaded, day, 'a', null)
@@ -196,7 +204,6 @@ test('strength history groups exercise spellings and same-day sessions up to the
     id: 'x',
     minutes: 20,
     title: 'Strength',
-    distance: null,
     note: '',
     exercises: [
       {
@@ -219,4 +226,32 @@ test('strength history groups exercise spellings and same-day sessions up to the
     { date: '2030-03-01', sets: 3, reps: 22, volume: 80, kg: 8, topReps: 6 },
   ])
   assert.equal(exerciseHistory(s, '2030-03-03')[0].days.length, 2)
+})
+import { movements, resizeSets, restTime } from '../app/training.js'
+test('thirteen resistance presets, different rest intervals and set count changes', () => {
+  assert.equal(new Set(Object.values(movements).flat()).size, 13)
+  const sets = [
+    { reps: 12, kg: null, rest: 75 },
+    { reps: 10, kg: 18, rest: 120 },
+    { reps: 8, kg: 20, rest: null },
+  ]
+  const entry = (rows) => ({
+    type: 'Strength',
+    title: 'Push',
+    minutes: 35,
+    id: 'first',
+    note: '',
+    exercises: [{ name: movements.Chest[0], sets: rows }],
+  })
+  assert(validSession(entry(sets)))
+  assert.deepEqual(
+    sets.map((x) => restTime(x.rest)),
+    ['1:15', '2:00', '—'],
+  )
+  assert.deepEqual(resizeSets(sets, 2), [sets[0], { ...sets[1], rest: null }])
+  assert.equal(resizeSets(sets, 4)[3].reps, '')
+  assert.equal(resizeSets(sets, 4)[3].kg, 20)
+  assert(!validSession(entry([{ kg: 10, reps: 5, rest: 5 }])))
+  assert(!validSession(entry([{ kg: 10, reps: 5, rest: -1 }, sets[2]])))
+  assert.throws(() => resizeSets([], 0))
 })
