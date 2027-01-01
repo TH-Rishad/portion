@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { week } from './model'
 import { stepStats } from './routine'
 import { Download } from 'lucide-react'
@@ -415,7 +415,10 @@ export function Goals() {
 
 export function WeightCard() {
   const { s, day, commit } = useApp()
-  const [value, change] = useState(s.weights?.[day] ?? '')
+  const saved = s.weights?.[day] ?? ''
+  const [value, change] = useState(saved)
+  // Show a weight that arrived from another device.
+  useEffect(() => change(saved), [saved])
   const t = weighTrend(s, day),
     goal = target(s, day)?.profile,
     has = s.weights?.[day] != null

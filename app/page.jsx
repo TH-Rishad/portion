@@ -59,7 +59,7 @@ const menu = [
   ['Reports', ChartNoAxesColumn, Reports],
   ['Exercise', Dumbbell, Exercise],
 ]
-import { Profiles, Account } from './profiles'
+import { Profiles, Account, Reconnect } from './profiles'
 import { diarySession } from './session'
 import { UserRound } from 'lucide-react'
 import { connected } from './drive'
@@ -69,7 +69,7 @@ export default function App() {
   return <Notebook key={user.record.id} user={user} exit={() => set(null)} />
 }
 function Notebook({ user, exit }) {
-  const [{ state: s, record: account, status, error }, update] = useState({
+  const [{ state: s, record: account, status, error, combined }, update] = useState({
     ...user,
     status: 'Opening…',
     error: '',
@@ -101,7 +101,7 @@ function Notebook({ user, exit }) {
       }
     }
     function refresh() {
-      if (!document.hidden && connected()) session.sync().catch(() => {})
+      session.sync(!!user.enable).catch(() => {})
     }
     session.broadcast()
     refresh()
@@ -116,7 +116,10 @@ function Notebook({ user, exit }) {
       window.removeEventListener('online', refresh)
       document.removeEventListener('visibilitychange', refresh)
     }
-  }, [session])
+  }, [session, user])
+  useEffect(() => {
+    if (combined) flash('Combined with changes from your other device')
+  }, [combined])
   useEffect(() => session.setEditing(!!modal && modal.type !== 'account'), [modal, session])
   function commit(fn, msg) {
     session.change(fn)
@@ -216,6 +219,7 @@ function Notebook({ user, exit }) {
             </button>
           </div>
         )}
+        {account.cloud && !connected() && modal?.type !== 'account' && <Reconnect />}
         {compact ? <Today expand={() => go(0)} /> : <Screen />}
       </main>
       <div className="notify" role="status">

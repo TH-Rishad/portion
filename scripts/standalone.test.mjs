@@ -5,7 +5,9 @@ import { allProfiles, makeProfile, seal, unseal, unlockKey, put, validate } from
 import { initial, snapshot } from '../app/model.js'
 import { diarySession } from '../app/session.js'
 import { monthRows } from '../app/summary.js'
-import { decide, heads } from '../app/drive.js'
+import * as google from '../app/drive.js'
+import { mergeDiaries } from '../app/merge.js'
+const { decide, heads, fork, sharedBy } = google
 const make = () => makeProfile('Example', crypto.randomUUID(), false, structuredClone(initial()))
 const file = (r, parent = r.base) => ({
   id: r.rev,
@@ -50,6 +52,8 @@ test('simulated Drive upload, remote edit, download, lock and local reopen', asy
     disconnect: () => {},
     decide,
     heads,
+    fork,
+    sharedBy,
     listFiles: async () => cloud.map((r) => file(r)),
     sendRevision: async (r) => cloud.push(structuredClone(r)),
     fetchRevision: async (f) => ({ ...cloud.find((r) => r.rev === f.id), base: f.id }),
@@ -74,6 +78,152 @@ test('simulated Drive upload, remote edit, download, lock and local reopen', asy
   await session.stop()
   const saved = (await allProfiles()).find((p) => p.id === profile.record.id)
   assert.equal((await unseal(profile.key, saved)).steps.day, 198)
+})
+const copyOf = ({ record, key, state }) => ({
+  key,
+  record: { ...record },
+  state: structuredClone(state),
+})
+// A pretend Drive shared by several devices. Each device keeps its own local copy.
+async function twoDevices() {
+  const cloud = []
+  const first = await make()
+  const device = (start) => {
+    const d = { online: true, loseReply: false, view: null }
+    const provider = {
+      decide,
+      heads,
+      fork,
+      sharedBy,
+      connected: () => d.online,
+      disconnect: () => {},
+      listFiles: async () => cloud.map((c) => c.file),
+      fetchRevision: async (f) => ({
+        ...structuredClone(cloud.find((c) => c.file === f).body),
+        base: f.appProperties.rev,
+        cloud: true,
+      }),
+      sendRevision: async (r) => {
+        const { id, rev, salt, iv, data, time, format } = r
+        const appProperties = { profile: id, rev, parent: r.base || '-' }
+        if (r.merge) appProperties.merge = r.merge
+        const createdTime = new Date(Date.UTC(2027, 0, 1, 0, 0, cloud.length)).toISOString()
+        cloud.push({
+          file: { id: rev, createdTime, appProperties },
+          body: { id, rev, salt, iv, data, time, format },
+        })
+        if (d.loseReply) throw Error('Reply lost')
+      },
+    }
+    const keep = async (r) => ({ ...r, stamp: crypto.randomUUID() })
+    d.session = diarySession(copyOf(start), (v) => (d.view = v), provider, keep)
+    return d
+  }
+  return { cloud, first, device }
+}
+const egg = (q) => snapshot(initial(), { id: 'egg', q })
+const log = (d, m, p) => {
+  d.logs['2027-01-01'] ??= {}
+  ;(d.logs['2027-01-01'][m] ??= []).push(p)
+}
+test('diary merge keeps both sides, one copy of a shared correction, and foods still in use', () => {
+  const base = initial()
+  log(base, 0, egg(1))
+  base.water = { '2027-01-01': 500 }
+  base.steps = { '2027-01-01': 100 }
+  const a = structuredClone(base),
+    b = structuredClone(base)
+  a.logs['2027-01-01'][0] = [egg(2)]
+  b.logs['2027-01-01'][0] = [egg(3)]
+  log(a, 1, egg(1))
+  log(b, 1, egg(4))
+  a.water['2027-01-01'] += 250
+  b.water['2027-01-01'] += 250
+  a.steps['2027-01-01'] = 900
+  b.measures = { '2026-12-28': { waist: 80 } }
+  b.combos = b.combos.slice(1)
+  a.foods = a.foods.filter((f) => f.id !== 'sugar')
+  a.foods.push({ id: 'new', name: 'Scanned', unit: 'g', qty: 50, n: [1, 1, 1, 1, 1, 1], piece: 10 })
+  const out = validate(mergeDiaries(base, a, b, false))
+  assert.deepEqual(
+    out.logs['2027-01-01'][0].map((p) => p.q),
+    [3],
+  )
+  assert.deepEqual(
+    out.logs['2027-01-01'][1].map((p) => p.q),
+    [1, 4],
+  )
+  assert.equal(out.water['2027-01-01'], 1000)
+  assert.equal(out.steps['2027-01-01'], 900)
+  assert.equal(out.measures['2026-12-28'].waist, 80)
+  assert.equal(out.combos.length, base.combos.length - 1)
+  assert(out.foods.some((f) => f.id === 'sugar'))
+  assert.equal(out.foods.find((f) => f.id === 'new').piece, 10)
+  assert.deepEqual(mergeDiaries(base, base, b, true), b)
+})
+
+const amounts = (d, m) => (d.view.state.logs['2027-01-01']?.[m] || []).map((p) => p.q).sort()
+async function paired() {
+  const x = await twoDevices()
+  const pc = x.device(x.first)
+  await pc.session.sync(true)
+  const phone = x.device({ ...x.first, record: pc.view.record, state: pc.view.state })
+  return { ...x, pc, phone }
+}
+test('edits made on two devices while apart are combined on both', async () => {
+  const { cloud, pc, phone } = await paired()
+  phone.online = false
+  await phone.session.change((d) => log(d, 0, egg(1)))
+  await phone.session.change((d) => log(d, 1, egg(2)))
+  await pc.session.change((d) => log(d, 0, egg(3)))
+  await pc.session.sync()
+  phone.online = true
+  await phone.session.sync()
+  await pc.session.sync()
+  for (const d of [pc, phone]) {
+    assert.deepEqual(amounts(d, 0), [1, 3])
+    assert.deepEqual(amounts(d, 1), [2])
+    assert.equal(d.view.status, 'Synced with Drive')
+  }
+  assert.equal(heads(cloud.map((c) => c.file)).length, 1)
+  await pc.session.stop()
+  await phone.session.stop()
+})
+test('an upload whose reply was lost is not counted twice', async () => {
+  const { pc, phone } = await paired()
+  phone.loseReply = true
+  await phone.session.change((d) => log(d, 0, egg(1)))
+  await assert.rejects(phone.session.sync(), /Reply lost/)
+  phone.loseReply = false
+  await phone.session.change((d) => log(d, 0, egg(2)))
+  await pc.session.sync()
+  await pc.session.change((d) => log(d, 0, egg(3)))
+  await pc.session.sync()
+  await phone.session.sync()
+  await pc.session.sync()
+  assert.deepEqual(amounts(phone, 0), [1, 2, 3])
+  assert.deepEqual(amounts(pc, 0), [1, 2, 3])
+  await pc.session.stop()
+  await phone.session.stop()
+})
+test('uploads and merges made at the same moment settle without duplicates', async () => {
+  const { cloud, pc, phone } = await paired()
+  await Promise.all([
+    pc.session.change((d) => log(d, 0, egg(1))),
+    phone.session.change((d) => log(d, 0, egg(2))),
+  ])
+  await Promise.all([pc.session.sync(), phone.session.sync()])
+  assert(heads(cloud.map((c) => c.file)).length > 1)
+  await Promise.all([pc.session.sync(), phone.session.sync()])
+  for (let i = 0; i < 3; i++) {
+    await phone.session.sync()
+    await pc.session.sync()
+  }
+  assert.equal(heads(cloud.map((c) => c.file)).length, 1)
+  assert.deepEqual(amounts(pc, 0), [1, 2])
+  assert.deepEqual(amounts(phone, 0), [1, 2])
+  await pc.session.stop()
+  await phone.session.stop()
 })
 test('month uses logged days and historical targets only, distinguishes zero steps', () => {
   const s = initial(),

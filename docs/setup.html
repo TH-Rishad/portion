@@ -67,58 +67,104 @@
       </p>
       <h2>Enable Drive for your installation</h2>
       <p>
-        Only the person setting up the website needs a Google Cloud project. Other users grant permission
-        using their own Google accounts.
+        Only the person setting up the website does this, once. It is free and needs no domain or payment
+        card. Everyone else just signs in with their own Google account.
+      </p>
+      <p>
+        Portion has to run at a fixed address first. <code>http://localhost:4173</code> works on the
+        computer that runs it. An iPhone needs the hosted <code>https://</code> address.
       </p>
       <ol>
         <li>
-          Open <a href="https://console.cloud.google.com/">Google Cloud Console</a>, create or select a
-          project and enable the
+          Open <a href="https://console.cloud.google.com/">Google Cloud Console</a>, sign in, and create
+          a project named Portion.
+        </li>
+        <li>
+          Open the
           <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com"
-            >Google Drive API</a
-          >.
+            >Google Drive API page</a
+          >
+          and choose <strong>Enable</strong>.
         </li>
         <li>
-          Open Google Auth Platform and set up Branding with the app name, support email and developer
-          contact. Choose External for a personal Gmail account. While testing, add your own address
-          under Audience → Test users. Add only testers you intend to invite.
+          Open <a href="https://console.cloud.google.com/auth/overview">Google Auth Platform</a> and
+          choose <strong>Get started</strong>. Enter the app name Portion, your email as support and
+          contact address, and <strong>External</strong> as the audience.
         </li>
         <li>
-          Under Data Access add <code>https://www.googleapis.com/auth/drive.appdata</code>. No general
-          Drive permission is needed.
+          Under <strong>Data Access</strong>, add the scope
+          <code>https://www.googleapis.com/auth/drive.appdata</code>. This lets Portion see only its own
+          hidden folder, never your other files.
         </li>
         <li>
-          Under Clients create a <b>Web application</b> OAuth client. In Authorized JavaScript origins
-          add <code>http://localhost:4173</code> for local use. For hosting add the exact HTTPS origin,
-          without a path. A URL ending in <code>/portion/</code> uses only its scheme and hostname. This
-          app uses a popup, with no redirect endpoint.
+          Under <strong>Clients</strong>, create a client of type <strong>Web application</strong> and
+          fill in two lists:
+          <ul>
+            <li>
+              <strong>Authorized JavaScript origins:</strong> <code>http://localhost:4173</code>, and the
+              hosted address without a path, such as <code>https://OWNER.github.io</code>
+            </li>
+            <li>
+              <strong>Authorized redirect URIs:</strong> the full hosted address with its final slash,
+              such as <code>https://OWNER.github.io/portion/</code>
+            </li>
+          </ul>
+          <p>
+            The redirect address is for the iPhone Home Screen app.
+            <strong>Configure Google Drive</strong> in Portion shows both values for the address you have
+            open.
+          </p>
         </li>
         <li>
-          Copy the public client ID ending in <code>.apps.googleusercontent.com</code>. Open
-          <b>Configure Google Drive</b> in Portion and save it, or set
-          <code>PORTION_GOOGLE_CLIENT_ID</code> before building. A public client ID identifies the app.
-          Never paste a secret, password or token there.
+          Copy the <strong>client ID</strong> that ends in <code>.apps.googleusercontent.com</code>. Save
+          it as the only line of <code>google-client-id.txt</code> in the repository root and run
+          <code>npm run build</code>, so every device already has it. To try it on one browser only,
+          paste it into <strong>Configure Google Drive</strong> instead. The client ID is public. Never
+          share or paste the client secret.
         </li>
         <li>
-          Choose <b>Device + Drive</b> for a new profile or use the profile menu to enable Drive. Allow
-          the Google popup and choose the correct account. Wait for <b>Synced with Drive</b>. On a second
-          device use the same Cloud project and <b>Restore Drive</b>. Select the profile code and enter
-          the same passphrase.
+          Under <strong>Audience</strong>, either add each person's Google address as a test user, or
+          choose <strong>Publish app</strong> so that anyone with a Google account can connect. In
+          testing mode Google allows up to 100 listed people and asks for permission again every seven
+          days. Google lists <code>drive.appdata</code> as a non-sensitive permission.
+        </li>
+      </ol>
+      <h2>Use one diary on two devices</h2>
+      <ol>
+        <li>
+          On the first device create a profile with <strong>Device + Drive</strong>, or open
+          <strong>Profile &amp; storage → Enable Google Drive</strong> in an existing one. Wait for
+          <strong>Synced with Drive</strong>.
+        </li>
+        <li>
+          On the second device open the same website, choose <strong>Restore Drive</strong>, pick the
+          same Google account and enter the same passphrase. On an iPhone, add Portion to the Home Screen
+          first and do this inside that app, because Safari keeps separate storage.
+        </li>
+        <li>
+          From then on tap <strong>Connect Drive</strong> when Portion shows it. Google sign-in lasts
+          about an hour and is never stored, so expect this each time you open Portion. On an iPhone you
+          can connect from the unlock screen, before the passphrase.
         </li>
       </ol>
       <h2>What sync does</h2>
       <p>
-        While unlocked and connected, Portion checks Drive on edits, on returning to the app and about
-        every 90 seconds. Google may ask for permission again after the access token expires. After
-        reopening, use <b>Profile &amp; storage → Reconnect and sync</b>. Offline changes remain local
-        until the next successful sync.
+        While unlocked and connected, Portion checks Drive after edits, on returning to the app and about
+        every 90 seconds. Everything in the profile is included. Offline changes stay on the device until
+        the next sync.
       </p>
       <p>
-        Wait for sync before switching devices. Conflicting histories pause syncing. Export the current
-        diary, then restore the other revision as a separate local copy. Compare the two before choosing
-        which to keep. There is no automatic conflict merge. Switching to local storage leaves previous
-        revisions on Drive. Each change can add a snapshot. This version has no automatic cleanup and
-        limits each upload to about 4.9 MB after compression, encryption and encoding.
+        If both devices changed the diary in the meantime, Portion combines the two copies. Meals, foods,
+        recipes and workouts added on either device are kept, and water added on each is summed. If both
+        changed the same value, such as the steps for one day or one food's nutrients, the copy saved
+        last wins. An edit wins over a deletion. Each combined version is a new snapshot and the earlier
+        ones remain. If two copies cannot be combined, sync pauses and nothing is lost: export a backup
+        and use <strong>Restore Drive</strong> to open the other copy separately.
+      </p>
+      <p>
+        Switching to local storage leaves previous snapshots on Drive. Each change can add a snapshot.
+        This version has no automatic cleanup and limits each upload to about 4.9 MB after compression,
+        encryption and encoding.
       </p>
       <h2>Privacy and removal</h2>
       <p>

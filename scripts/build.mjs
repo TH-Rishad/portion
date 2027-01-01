@@ -1,7 +1,10 @@
 import { build } from 'esbuild'
 import { cp, rm, writeFile, readdir, readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-const client = process.env.PORTION_GOOGLE_CLIENT_ID || ''
+// google-client-id.txt keeps the public client ID in the repository so that every
+// build and every device uses the same one.
+const saved = await readFile('google-client-id.txt', 'utf8').catch(() => '')
+const client = (process.env.PORTION_GOOGLE_CLIENT_ID || saved).trim()
 if (client && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(client))
   throw Error('Expected a public web client ID.')
 await rm('docs', { recursive: true, force: true })
