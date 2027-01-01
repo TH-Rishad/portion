@@ -50,6 +50,7 @@ import Dish from './art'
 import { Library, FoodEditor, MealEditor } from './foods'
 import { Planner, Shopping } from './planning'
 import { WeightCard } from './goals'
+import { WaterCard, MeasureCard } from './body-cards'
 import { Reports, Goals } from './analysis'
 const menu = [
   ['Food diary', BookOpen, Diary],
@@ -59,7 +60,7 @@ const menu = [
   ['Reports', ChartNoAxesColumn, Reports],
   ['Exercise', Dumbbell, Exercise],
 ]
-import { Profiles, Account } from './profiles'
+import { Profiles, Account, Reconnect } from './profiles'
 import { diarySession } from './session'
 import { UserRound } from 'lucide-react'
 import { connected } from './drive'
@@ -70,7 +71,7 @@ export default function App() {
   return <Notebook key={user.record.id} user={user} exit={() => set(null)} />
 }
 function Notebook({ user, exit }) {
-  const [{ state: s, record: account, status, error }, update] = useState({
+  const [{ state: s, record: account, status, error, combined }, update] = useState({
     ...user,
     status: 'Opening…',
     error: '',
@@ -102,7 +103,7 @@ function Notebook({ user, exit }) {
       }
     }
     function refresh() {
-      if (!document.hidden && connected()) session.sync().catch(() => {})
+      session.sync(!!user.enable).catch(() => {})
     }
     session.broadcast()
     keepStorage()
@@ -118,7 +119,10 @@ function Notebook({ user, exit }) {
       window.removeEventListener('online', refresh)
       document.removeEventListener('visibilitychange', refresh)
     }
-  }, [session])
+  }, [session, user])
+  useEffect(() => {
+    if (combined) flash('Combined with changes from your other device')
+  }, [combined])
   useEffect(() => session.setEditing(!!modal && modal.type !== 'account'), [modal, session])
   function commit(fn, msg) {
     session.change(fn)
@@ -132,7 +136,9 @@ function Notebook({ user, exit }) {
     saveFile('portion-' + today() + '.json', JSON.stringify(s, null, 2), 'application/json')
   }
   const close = () => open(null)
-  const go = (i) => {
+  const [reportView, setReportView] = useState(1)
+  const go = (i, view) => {
+    if (view != null) setReportView(view)
     if (compact) showCompact(false)
     setTab(i)
     close()
@@ -161,6 +167,8 @@ function Notebook({ user, exit }) {
         pick,
         flash,
         backup,
+        reportView,
+        setReportView,
       }}
     >
       <header>
@@ -213,6 +221,7 @@ function Notebook({ user, exit }) {
             </button>
           </div>
         )}
+        {account.cloud && !connected() && modal?.type !== 'account' && <Reconnect />}
         {compact ? <Today expand={() => go(0)} /> : <Screen />}
       </main>
       <div className="notify" role="status">
@@ -412,9 +421,11 @@ function Diary() {
             <small>Sodium is a daily limit.</small>
             <More items={dayRows(s, day)} />
           </section>
+          <WaterCard key={'water' + day + ':' + s.water?.[day]} />
           <Steps key={'steps' + day + ':' + s.steps?.[day]} />
           <TrainingCard />
           <WeightCard key={day} />
+          <MeasureCard key={'tape' + day + JSON.stringify(s.measures)} />
         </aside>
       </div>
     </>

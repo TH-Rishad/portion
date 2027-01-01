@@ -15,6 +15,8 @@ function Config() {
       <summary>Configure Google Drive</summary>
       <p>The site needs a public Google OAuth web client ID. Add this exact origin in Google Cloud.</p>
       <code>{location.origin}</code>
+      <p>For iPhone Home Screen use, also add this as an authorized redirect URI.</p>
+      <code>{google.returnAddress()}</code>
       <label className="field">
         Public client ID
         <input
@@ -41,16 +43,76 @@ function Config() {
     </details>
   )
 }
-export function Profiles({ enter }) {
+// One tap to sign in again. On an iPhone Home Screen app the page leaves for
+// Google, so the diary is saved and locked first.
+function useConnect() {
+  const { account, error, sync, lock } = useApp()
+  return async () => {
+    if (google.connected()) return sync(true)
+    const pickAccount = !account.cloud || !!error
+    if (google.redirects()) {
+      if (!client()) throw Error('Set the public Google web client ID first.')
+      if (!navigator.onLine) throw Error('You are offline. Connect to the internet and try again.')
+      await lock()
+      google.leaveForGoogle(
+        client(),
+        { mode: 'open', id: account.id, enable: !account.cloud },
+        pickAccount,
+      )
+      return
+    }
+    await google.authorize(client(), pickAccount)
+    await sync(true)
+  }
+}
+export function Reconnect() {
+  const connect = useConnect()
+  const { open } = useApp()
+  const [busy, set] = useState(false),
+    [msg, display] = useState('')
+  useEffect(() => {
+    if (client() && !google.redirects()) google.prepareGoogle().catch(() => {})
+  }, [])
+  return (
+    <div className="reconnect" role="status">
+      <span>{msg || 'Changes stay on this device until you connect Google Drive.'}</span>
+      <button
+        className="btn"
+        disabled={busy}
+        onClick={async () => {
+          if (!client()) return open({ type: 'account' })
+          set(true)
+          display('')
+          try {
+            await connect()
+          } catch (e) {
+            display(e.message)
+          }
+          set(false)
+        }}
+      >
+        <RefreshCw size={16} /> Connect Drive
+      </button>
+    </div>
+  )
+}
+// What this page was doing if it has just come back from Google sign-in.
+let arrival = google.returnFromGoogle()
+export function Profiles({ enter: open }) {
+  const [returned] = useState(arrival)
+  const enter = (user) => {
+    arrival = null
+    open(user)
+  }
   const [profiles, list] = useState([]),
     [mode, choose] = useState(''),
     [id, select] = useState(''),
     [name, label] = useState(''),
     [pass, password] = useState(''),
     [confirm, repeat] = useState('')
-  const [cloud, storage] = useState(false),
+  const [cloud, storage] = useState(returned?.mode === 'create'),
     [file, pick] = useState(),
-    [error, warn] = useState(''),
+    [error, warn] = useState(returned?.error || ''),
     [busy, wait] = useState(false),
     [files, show] = useState(null),
     [which, setWhich] = useState('')
@@ -61,13 +123,16 @@ export function Profiles({ enter }) {
     allProfiles()
       .then((rows) => {
         list(rows)
-        select(rows[0]?.id || '')
-        choose(rows.length ? 'open' : 'create')
+        select((rows.find((r) => r.id === returned?.id) || rows[0])?.id || '')
+        const mode = returned?.mode === 'open' && !rows.length ? '' : returned?.mode
+        choose(mode || (rows.length ? 'open' : 'create'))
+        if (mode === 'drive' && google.connected()) return run(look)
       })
       .catch((e) => warn(e.message))
   }, [])
   useEffect(() => {
-    if ((cloud || restore || found?.cloud) && client()) google.prepareGoogle().catch(() => {})
+    if ((cloud || restore || found?.cloud) && client() && !google.redirects())
+      google.prepareGoogle().catch(() => {})
   }, [cloud, restore, found])
   async function run(fn) {
     wait(true)
@@ -88,8 +153,15 @@ export function Profiles({ enter }) {
     show(null)
     google.disconnect()
   }
+  const leave = (intent, pickAccount) =>
+    run(async () => google.leaveForGoogle(client(), intent, pickAccount))
+  const mustLeave = google.redirects() && !google.connected()
   async function browse() {
+    if (google.redirects()) return google.leaveForGoogle(client(), { mode: 'drive' }, true)
     await google.authorize(client())
+    await look()
+  }
+  async function look() {
     const options = google.heads(await google.listFiles())
     show(options)
     setWhich(options[0]?.id || '')
@@ -98,7 +170,7 @@ export function Profiles({ enter }) {
     if (!crypto.subtle) throw Error('Use HTTPS or localhost to open this app.')
     if (create) {
       if (pass !== confirm) throw Error('The two passphrases differ.')
-      if (cloud) await google.authorize(client())
+      if (cloud && !google.connected()) await google.authorize(client())
       const state = file ? loadDiary(validate(JSON.parse(await file.text()))) : initial()
       const session = await makeProfile(name.trim(), pass, cloud, state)
       await put(session.record)
@@ -120,13 +192,14 @@ export function Profiles({ enter }) {
       record.name = name.trim()
       await put(record)
     }
-    enter({ key, record, state })
+    enter({ key, record, state, enable: returned?.enable && returned.id === record.id })
   }
   const ready =
     mode &&
     pass.length >= (create ? 10 : 1) &&
     (mode === 'open' ? !!found : !!name.trim()) &&
-    (!restore || which)
+    (!restore || which) &&
+    !(create && cloud && mustLeave)
   return (
     <main className="welcome">
       <div className="intro">
@@ -217,6 +290,27 @@ export function Profiles({ enter }) {
           </p>
         )}
         {(restore || (create && cloud)) && <Config />}
+        {create && cloud && mustLeave && (
+          <button
+            disabled={busy}
+            className="btn"
+            type="button"
+            onClick={() => leave({ mode: 'create' }, true)}
+          >
+            <Cloud /> Connect Google Drive first
+          </button>
+        )}
+        {mode === 'open' && found?.cloud && google.redirects() && (
+          <button
+            disabled={busy || google.connected()}
+            className="btn"
+            type="button"
+            onClick={() => leave({ mode: 'open', id: found.id })}
+          >
+            <Cloud />{' '}
+            {google.connected() ? 'Google Drive connected' : 'Connect Google Drive, then unlock'}
+          </button>
+        )}
         {restore && (
           <>
             <button disabled={busy} className="btn" type="button" onClick={() => run(browse)}>
@@ -312,7 +406,8 @@ export function Profiles({ enter }) {
   )
 }
 export function Account() {
-  const { open, account, status, backup, lock, sync, disableCloud, error } = useApp()
+  const { open, account, status, backup, lock, disableCloud, error } = useApp()
+  const connect = useConnect()
   const [busy, set] = useState(false),
     [msg, display] = useState('')
   const run = async (fn) => {
@@ -327,7 +422,7 @@ export function Account() {
     }
   }
   useEffect(() => {
-    if (client()) google.prepareGoogle().catch(() => {})
+    if (client() && !google.redirects()) google.prepareGoogle().catch(() => {})
   }, [])
   return (
     <Dialog title="Profile & storage">
@@ -347,16 +442,7 @@ export function Account() {
       </div>
       {(msg || error) && <p className="warn">{msg || error}</p>}
       <Config />
-      <button
-        disabled={busy}
-        className="primary"
-        onClick={() =>
-          run(async () => {
-            if (!google.connected()) await google.authorize(client())
-            await sync(true)
-          })
-        }
-      >
+      <button disabled={busy} className="primary" onClick={() => run(connect)}>
         <RefreshCw size={17} />
         {google.connected() ? 'Sync now' : account.cloud ? 'Reconnect and sync' : 'Enable Google Drive'}
       </button>

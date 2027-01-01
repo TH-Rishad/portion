@@ -3,6 +3,8 @@ import { Dumbbell, Footprints, Plus } from 'lucide-react'
 import { meals, dayTotal, defaults, target, total, colors, labels, units } from './model'
 import { useApp, pretty, today, num, fmt } from './ui'
 import Dish from './art'
+import { WaterButtons } from './body-cards'
+import { waterGoal } from './body'
 
 export function Today({ expand }) {
   const { s, pick, open, setDay, go } = useApp()
@@ -68,6 +70,15 @@ export function Today({ expand }) {
           <Footprints size={18} />{' '}
           {s.steps?.[date] != null ? fmt(s.steps[date], 0) + ' steps' : 'Log steps'}
         </button>
+      </div>
+      <div className="card glanceData">
+        <div className="row glanceWater">
+          <b>Water</b>
+          <span>
+            {fmt(s.water?.[date] ?? 0, 0)} / {fmt(waterGoal(s, date), 0)} ml
+          </span>
+          <WaterButtons day={date} amounts={[250]} />
+        </div>
       </div>
       <button
         className="btn"
