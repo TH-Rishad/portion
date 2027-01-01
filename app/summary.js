@@ -1,5 +1,6 @@
 import { report, dayTotal, labels, units, defaults, target } from './model.js'
 import { nutrients, combineExtra, dayRows } from './nutrients.js'
+import { trainingStats } from './training.js'
 import { stepStats } from './routine.js'
 
 const rounded = (n) => (n == null ? '' : Math.round(n * 100) / 100)
@@ -12,8 +13,25 @@ export function monthRows(s, days) {
   )
   const steps = stepStats(s, days)
   const weights = days.filter((d) => s.weights?.[d] != null)
+  const training = trainingStats(s, days)
   const rows = [
     ['Portion', days[0].slice(0, 7)],
+    [
+      'Workout days',
+      training.days,
+      'Sessions',
+      training.sessions,
+      'Minutes',
+      training.minutes,
+      'Sets',
+      training.sets,
+      'Reps',
+      training.reps,
+      'kg lifted',
+      rounded(training.volume),
+      'km',
+      rounded(training.km),
+    ],
     ['Food days logged', count, 'Calendar days', days.length],
     ['Days using reference values', logged.filter((d) => !target(s, d)).length],
     [
@@ -80,16 +98,27 @@ export function monthRows(s, days) {
       'Weight kg',
       ...labels.map((x, i) => x + ' ' + units[i]),
       ...labels.map((x, i) => x + ' target ' + units[i]),
+      'Workouts',
+      'Minutes',
+      'Strength sets',
+      'Reps',
+      'kg lifted',
+      'km',
     ],
   )
-  for (const d of days)
+  for (const d of days) {
+    const t = trainingStats(s, [d])
     rows.push([
       d,
       s.steps?.[d] ?? '',
       s.weights?.[d] ?? '',
       ...(logged.includes(d) ? dayTotal(s, d).map(rounded) : labels.map(() => '')),
       ...(target(s, d)?.n || defaults),
+      ...(t.sessions
+        ? [t.sessions, t.minutes, t.sets, t.reps, rounded(t.volume), rounded(t.km)]
+        : Array(6).fill('')),
     ])
+  }
   return rows
 }
 export function exportReport(s, days) {

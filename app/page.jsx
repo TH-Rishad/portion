@@ -1,3 +1,6 @@
+import { ImportDay } from './importer'
+import { Exercise, TrainingCard, WorkoutEditor } from './exercise'
+import { Dumbbell } from 'lucide-react'
 import { More } from './ui'
 import { Today } from './today'
 import { dayRows } from './nutrients'
@@ -54,6 +57,7 @@ const menu = [
   ['Foods & recipes', NotebookTabs, Library],
   ['Shopping', ShoppingBasket, Shopping],
   ['Reports', ChartNoAxesColumn, Reports],
+  ['Exercise', Dumbbell, Exercise],
 ]
 import { Profiles, Account } from './profiles'
 import { diarySession } from './session'
@@ -218,6 +222,8 @@ function Notebook({ user, exit }) {
         {notice}
       </div>
       {modal?.type === 'account' && <Account />}
+      {modal?.type === 'import' && <ImportDay />}
+      {modal?.type === 'workout' && <WorkoutEditor />}
       {modal?.type === 'meal' && <MealEditor />}
       {modal?.type === 'food' && <FoodEditor />}
       {modal?.type === 'goal' && <Goals />}
@@ -409,7 +415,8 @@ function Diary() {
             <small>Sodium is a daily limit.</small>
             <More items={dayRows(s, day)} />
           </section>
-          <Steps key={'steps' + day} />
+          <Steps key={'steps' + day + ':' + s.steps?.[day]} />
+          <TrainingCard />
           <WeightCard key={day} />
         </aside>
       </div>

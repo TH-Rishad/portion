@@ -91,3 +91,132 @@ test('month uses logged days and historical targets only, distinguishes zero ste
   assert.throws(() => validate({ foods: [] }))
   assert.equal(validate(s), s)
 })
+
+import { trainingStats, saveTraining, validSession } from '../app/training.js'
+import { previewDay, addDay, readDays } from '../app/day-import.js'
+test('workouts round trip, edits, deletions and reports stay independent from food and steps', async () => {
+  const s = structuredClone(initial()),
+    day = '2032-01-08',
+    other = '2032-01-09',
+    days = [day, other]
+  const lift = {
+    type: 'Strength',
+    id: 'a',
+    minutes: 50,
+    title: 'Upper',
+    exercises: [
+      {
+        name: 'Pull up',
+        sets: [
+          { kg: 0, reps: 10 },
+          { kg: 10, reps: 8 },
+        ],
+      },
+    ],
+    note: '',
+    distance: null,
+  }
+  const run = {
+    ...lift,
+    id: 'b',
+    type: 'Cardio',
+    title: 'Run',
+    minutes: 25,
+    distance: 4.3,
+    exercises: [],
+  }
+  assert(!validSession({ ...lift, minutes: 0 }))
+  assert(!validSession({ ...lift, exercises: [{ name: 'Squat', sets: [{ kg: -1, reps: 5 }] }] }))
+  assert(!validSession({ ...run, distance: -1 }))
+  assert.throws(() => validate({ ...s, workouts: { [day]: [run, run] } }))
+  saveTraining(s, day, 'a', lift)
+  saveTraining(s, day, 'a', { ...lift, minutes: 40 })
+  saveTraining(s, other, 'b', run)
+  const { key, record } = await makeProfile('Test', crypto.randomUUID(), false, s)
+  const loaded = validate(await unseal(key, record))
+  assert.deepEqual(trainingStats(loaded, days), {
+    days: 2,
+    sessions: 2,
+    lifts: 1,
+    minutes: 65,
+    sets: 2,
+    reps: 18,
+    volume: 80,
+    km: 4.3,
+  })
+  const rows = monthRows(loaded, days)
+  assert.equal(rows.find((r) => r[0] === 'Workout days')[1], 2)
+  assert.deepEqual(rows.find((r) => r[0] === day).slice(-6), [1, 40, 2, 18, 80, 0])
+  assert.equal(rows.find((r) => r[0] === 'Food days logged')[1], 0)
+  assert.equal(rows.find((r) => r[0] === 'Steps recorded')[1], '')
+  saveTraining(loaded, day, 'a', null)
+  assert.equal(trainingStats(loaded, days).minutes, 25)
+  assert.equal(loaded.workouts[day], undefined)
+})
+test('one-day import keeps breakfast, step conflicts, recipe dependencies and existing targets intact', () => {
+  const s = structuredClone(initial()),
+    incoming = structuredClone(initial()),
+    d = '2032-01-11'
+  s.logs[d] = { 0: [snapshot(s, { id: 'egg', q: 2 })] }
+  s.steps = { [d]: 500 }
+  s.targets[d] = { n: [2100, 145, 235, 65, 28, 2200] }
+  const before = structuredClone(s)
+  incoming.logs[d] = {
+    1: [snapshot(incoming, { id: 'daal', q: 70 })],
+    3: [snapshot(incoming, { id: 'chai', q: 1 })],
+  }
+  incoming.steps = { [d]: 3050 }
+  incoming.foods.find((x) => x.id === 'daal').name = 'Other recipe'
+  const { source, days } = readDays(incoming)
+  assert.deepEqual(days, [d])
+  addDay(s, source, d, [0], false)
+  assert.equal(s.steps[d], 500)
+  assert.equal(s.logs[d][3], undefined)
+  assert.notEqual(s.logs[d][1][0].id, 'daal')
+  assert.deepEqual(
+    previewDay(s, source, d).map((r) => r.duplicate),
+    [true, false],
+  )
+  addDay(s, source, d, [0, 1], true)
+  assert.equal(s.logs[d][1].length, 1)
+  assert.equal(s.logs[d][3].length, 1)
+  assert.equal(s.steps[d], 3050)
+  assert.deepEqual(s.logs[d][0], before.logs[d][0])
+  assert.deepEqual(s.targets, before.targets)
+  assert.deepEqual(s.logs[d][1][0].n, incoming.logs[d][1][0].n)
+  assert.equal(s.foods.length, before.foods.length + 1)
+  assert.throws(() => readDays({ ...incoming, steps: { [d]: -10 } }))
+  validate(s)
+})
+import { exerciseHistory } from '../app/training.js'
+test('strength history groups exercise spellings and same-day sessions up to the selected day', () => {
+  const s = initial()
+  const lift = {
+    type: 'Strength',
+    id: 'x',
+    minutes: 20,
+    title: 'Strength',
+    distance: null,
+    note: '',
+    exercises: [
+      {
+        name: 'Pull up',
+        sets: [
+          { kg: 0, reps: 12 },
+          { kg: 8, reps: 4 },
+        ],
+      },
+    ],
+  }
+  saveTraining(s, '2030-03-01', 'x', lift)
+  saveTraining(s, '2030-03-01', 'y', {
+    ...lift,
+    id: 'y',
+    exercises: [{ name: ' pull  UP ', sets: [{ kg: 8, reps: 6 }] }],
+  })
+  saveTraining(s, '2030-03-02', 'x', lift)
+  assert.deepEqual(exerciseHistory(s, '2030-03-01')[0].days, [
+    { date: '2030-03-01', sets: 3, reps: 22, volume: 80, kg: 8, topReps: 6 },
+  ])
+  assert.equal(exerciseHistory(s, '2030-03-03')[0].days.length, 2)
+})

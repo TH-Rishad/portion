@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react'
-import { Footprints, Plus } from 'lucide-react'
+import { Dumbbell, Footprints, Plus } from 'lucide-react'
 import { meals, dayTotal, defaults, target, total, colors, labels, units } from './model'
 import { useApp, pretty, today, num, fmt } from './ui'
 import Dish from './art'
 
 export function Today({ expand }) {
-  const { s, pick, open, setDay } = useApp()
+  const { s, pick, open, setDay, go } = useApp()
   const [date, change] = useState(today)
   useEffect(() => {
     const refresh = () => change(today())
@@ -69,6 +69,16 @@ export function Today({ expand }) {
           {s.steps?.[date] != null ? fmt(s.steps[date], 0) + ' steps' : 'Log steps'}
         </button>
       </div>
+      <button
+        className="btn"
+        onClick={() => {
+          setDay(date)
+          go(5)
+        }}
+      >
+        <Dumbbell size={18} />
+        Exercise · {s.workouts?.[date]?.length || 0} logged
+      </button>
       <div className="quickMeals">
         {meals.map((meal, m) => (
           <button className="card" key={meal} onClick={() => pick(date, m)}>

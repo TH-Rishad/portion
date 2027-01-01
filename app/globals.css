@@ -1976,3 +1976,174 @@ details p {
     font-size: 0.79rem;
   }
 }
+.training,
+.setList {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.training h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.training .choice {
+  text-align: left;
+}
+.training p {
+  white-space: pre-wrap;
+}
+.trainDays,
+.trainTotals {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.trainDays button,
+.trainTotals > div {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+  padding: 10px 1px;
+  border-radius: 12px;
+}
+.trainDays button:hover,
+.trainTotals {
+  background: var(--wash);
+  border-radius: 14px;
+}
+.trainDays [aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+.trainDays [aria-pressed='true'] small {
+  color: inherit;
+}
+.trainTotals {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  color: #115139;
+}
+.trainTotals b {
+  font-size: 1.2rem;
+}
+.setRow {
+  display: grid;
+  grid-template-columns: 30px 1fr 1fr 34px;
+  align-items: center;
+  gap: 7px;
+}
+.setList {
+  background: #f2f6f4;
+  border-radius: 14px;
+  padding: 12px;
+  gap: 9px;
+}
+.setList input {
+  min-width: 0;
+  width: 100%;
+}
+.removeSession {
+  margin-right: auto;
+  color: #a33e32;
+}
+@media (min-width: 761px) and (max-width: 1310px) {
+  nav button {
+    padding: 11px 7px;
+  }
+  .nav {
+    gap: 5px;
+  }
+  .profileBtn span {
+    display: none;
+  }
+}
+@media (min-width: 926px) and (max-width: 1120px) {
+  nav button {
+    flex-direction: column;
+    font-size: 0.85rem;
+    padding: 6px;
+    gap: 3px;
+  }
+  nav {
+    gap: 2px;
+  }
+}
+@media (max-width: 760px) {
+  nav {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  nav button,
+  nav button:nth-child(3) span:after {
+    font-size: clamp(9px, 2.7vw, 12px);
+  }
+  .trainDays small {
+    font-size: 0.74rem;
+  }
+  .side .training {
+    order: 5;
+  }
+  .weekwork ~ .sectionTitle {
+    order: 0;
+  }
+}
+@media print {
+  .training button {
+    display: none;
+  }
+}
+.importRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.importRow input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--green);
+}
+.importRow small {
+  display: block;
+  margin-top: 5px;
+}
+.liftRecord {
+  display: grid;
+  width: 100%;
+  justify-content: stretch;
+  gap: 3px;
+  text-align: left;
+}
+.liftRecord small {
+  font-weight: 400;
+}
+.training select {
+  max-width: 100%;
+  min-width: 0;
+}
+.training {
+  grid-template-columns: minmax(0, 1fr);
+}
+.training .row {
+  flex-wrap: wrap;
+}
+.training h3 {
+  min-width: 0;
+}
+@media (min-width: 1311px) {
+  nav button {
+    padding: 12px 8px;
+  }
+  .nav {
+    gap: 7px;
+  }
+}
+@media (max-width: 760px) {
+  .training .row {
+    gap: 6px;
+  }
+  .actions:has(.removeSession) {
+    flex-wrap: wrap;
+  }
+}

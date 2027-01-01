@@ -1,5 +1,6 @@
 // Local keys are derived in memory. No passphrase, plaintext diary or OAuth
 // access token is written to the profile database.
+import { validateTraining } from './training.js'
 const codec = new TextEncoder()
 const b64 = (bytes) => {
   let out = ''
@@ -107,6 +108,7 @@ export function validate(s) {
     )
   )
     throw Error('Choose a Portion diary JSON export.')
+  validateTraining(s.workouts)
   const ids = new Map(s.foods.map((f) => [f.id, f]))
   const vector = (n) =>
     Array.isArray(n) && n.length === 6 && n.every((v) => Number.isFinite(v) && v >= 0)

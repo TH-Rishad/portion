@@ -81,6 +81,7 @@ lucide-react/dist/esm/icons/cloud.mjs:
 lucide-react/dist/esm/icons/copy.mjs:
 lucide-react/dist/esm/icons/download.mjs:
 lucide-react/dist/esm/icons/droplets.mjs:
+lucide-react/dist/esm/icons/dumbbell.mjs:
 lucide-react/dist/esm/icons/flame.mjs:
 lucide-react/dist/esm/icons/footprints.mjs:
 lucide-react/dist/esm/icons/hard-drive.mjs:
@@ -93,6 +94,7 @@ lucide-react/dist/esm/icons/plus.mjs:
 lucide-react/dist/esm/icons/printer.mjs:
 lucide-react/dist/esm/icons/refresh-cw.mjs:
 lucide-react/dist/esm/icons/repeat-2.mjs:
+lucide-react/dist/esm/icons/rotate-ccw.mjs:
 lucide-react/dist/esm/icons/search.mjs:
 lucide-react/dist/esm/icons/settings-2.mjs:
 lucide-react/dist/esm/icons/shopping-basket.mjs:

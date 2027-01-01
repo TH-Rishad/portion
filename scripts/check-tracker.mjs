@@ -75,7 +75,7 @@ assert.equal(report(s, days).goal[0], t[0] + defaults[0])
 console.log('Recipes, inventory, checkout, logged snapshots, targets and reporting passed')
 const render = await build({
   stdin: {
-    contents: `import React from "react";import {renderToStaticMarkup} from "react-dom/server";import {C} from "./app/ui";import {MealEditor,FoodEditor,Library} from "./app/foods";import {Planner,Shopping} from "./app/planning";import {Reports,Goals} from "./app/analysis";import {Diary} from "./app/page";import {Today} from "./app/today";export default (s,day)=>[Diary,Library,Planner,Shopping,Reports,Goals,MealEditor,FoodEditor,Today].map(Component=>renderToStaticMarkup(<C.Provider value={{s,day,modal:{day,m:0,kind:'logs',id:'daal',recipe:true}}}><Component/></C.Provider>))`,
+    contents: `import React from "react";import {renderToStaticMarkup} from "react-dom/server";import {C} from "./app/ui";import {MealEditor,FoodEditor,Library} from "./app/foods";import {Planner,Shopping} from "./app/planning";import {Reports,Goals} from "./app/analysis";import {Diary} from "./app/page";import {Today} from "./app/today";import {Exercise, WorkoutEditor} from "./app/exercise";import {ImportDay} from "./app/importer";export default (s,day)=>[Diary,Library,Planner,Shopping,Reports,Goals,MealEditor,FoodEditor,Exercise,WorkoutEditor,ImportDay,Today].map(Component=>renderToStaticMarkup(<C.Provider value={{s,day,modal:{day,m:0,kind:'logs',id:'daal',recipe:true}}}><Component/></C.Provider>))`,
     loader: 'jsx',
     resolveDir: process.cwd(),
   },
@@ -242,3 +242,6 @@ assert(
 console.log(
   'Verified nutrients, legacy diary, partial data, step averages, rotations, ingredient totals and calorie override',
 )
+assert(screens.at(-4).includes('Week of'))
+assert(screens.at(-3).includes('Add exercise'))
+assert(screens.at(-2).includes('Import selected'))

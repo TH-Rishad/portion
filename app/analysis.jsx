@@ -1,3 +1,4 @@
+import { TrainingCard } from './exercise'
 import { exportReport } from './summary'
 import { Download, Printer } from 'lucide-react'
 import { More } from './ui'
@@ -80,7 +81,8 @@ export function Reports() {
           </small>
         </section>
       )}
-      <Steps key={day + period} days={period ? days : null} />
+      <Steps key={day + period + ':' + s.steps?.[day]} days={period ? days : null} />
+      <TrainingCard days={period ? days : null} />
       {!period && <WeightCard key={day} />}
       {period > 0 && (
         <section className="card report">

@@ -304,7 +304,7 @@ export function Profiles({ enter }) {
   )
 }
 export function Account() {
-  const { account, status, backup, lock, sync, disableCloud, error } = useApp()
+  const { open, account, status, backup, lock, sync, disableCloud, error } = useApp()
   const [busy, set] = useState(false),
     [msg, display] = useState('')
   const run = async (fn) => {
@@ -361,6 +361,9 @@ export function Account() {
         Disconnecting leaves past encrypted snapshots in Drive. The profile code identifies them on other
         devices.
       </small>
+      <button className="btn" onClick={() => open({ type: 'import' })}>
+        Import a day
+      </button>
       <button className="btn" onClick={backup}>
         <Download size={17} />
         Export unencrypted JSON

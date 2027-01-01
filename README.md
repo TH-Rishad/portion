@@ -21,6 +21,16 @@ Open [localhost:4173](http://localhost:4173) in a current browser. The checked-i
 5. Use **Planner → Weekly rotation** to reuse one to three meal combinations. Shopping combines ingredients, subtracts stock for that week and lists selected shortfalls.
 6. Select **Reports → Monthly** to generate a chart, totals, averages, target comparison and CSV or printable report. Entries are compared against goals in effect on each logged date. Days without food logs are excluded from food averages. Partial days count. Step averages count days with steps recorded, including zero.
 
+## Exercise and steps
+
+Open **Exercise** and select a date. Log strength training with minutes alone or add exercises with individual sets, reps and weight. Use zero for bodyweight. **Add set** copies the previous row for quick changes. Cardio accepts an optional distance in km. Use **Other** for mobility and similar sessions. Repeat a previous session to review it before saving. To remove a workout, choose **Edit → Delete → Confirm deletion**.
+
+Strength history shows the last eight training days per exercise, including your heaviest set, reps and training volume. The week starts on Monday. Reports show training days, sessions, minutes, sets, reps, external load multiplied by reps, and distance. Steps are a separate daily total. Neither steps nor exercise entries change calorie targets. Activity is already part of the target estimate.
+
+## Add a day to an existing diary
+
+Under **Profile & storage → Import a day**, select a readable Portion JSON file and review the date, meals, amounts and steps. Select **Import selected** to add the checked items. Matching entries in the same meal are skipped and replacing a different step count requires a checkmark. Review similar food names before saving. This only adds selected food entries and their definitions, plus steps if selected. Use the full new-profile restore for workouts, targets and other settings. Keep exports outside the repository.
+
 ## Google Drive in brief
 
 Use a single Google Cloud project with the Drive API enabled. Create an OAuth client of type Web application, add your test users and authorize the JavaScript origin `http://localhost:4173`. Add the hosting origin later without its path. Request only `https://www.googleapis.com/auth/drive.appdata`. Supply the **public** client ID in Configure Google Drive or at build time via `PORTION_GOOGLE_CLIENT_ID`. Never put a client secret or access token in the repository. Use the same Cloud project on your other devices.

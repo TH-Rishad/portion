@@ -13,3 +13,6 @@ credentials*
 portion-*.json
 backups/
 .DS_Store
+
+# Readable day exports belong outside the repository.
+[Pp]ortion_*.json
