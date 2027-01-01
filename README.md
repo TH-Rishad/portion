@@ -21,6 +21,14 @@ Open [localhost:4173](http://localhost:4173) in a current browser. The checked-i
 5. Use **Planner → Weekly rotation** to reuse one to three meal combinations. Shopping combines ingredients, subtracts stock for that week and lists selected shortfalls.
 6. Select **Reports → Monthly** to generate a chart, totals, averages, target comparison and CSV or printable report. Entries are compared against goals in effect on each logged date. Days without food logs are excluded from food averages. Partial days count. Step averages count days with steps recorded, including zero.
 
+## Scan labels and build recipes
+
+Choose **Foods & recipes → Scan label**, or **Scan a new item** while logging a meal. Photograph the nutrition table straight on, drag the corners around it and select **Read label**. Compare each value with the photo, correct it, choose a category such as Dairy, Snacks or Condiments, then save. The item stays in your library, so a later meal only needs an amount. Enter the weight of one piece to log by pieces as well as by g or ml.
+
+Reading happens in the browser with [Tesseract](https://github.com/naptha/tesseract.js). The photo is not uploaded or saved. The first scan downloads about 7 MB and later scans can work offline. English text on a flat, evenly lit label reads best. Curved, tilted or blurry labels often need typing. Labels that list salt are converted to sodium by dividing by 2.5.
+
+To save a recipe, tick **Save this combination for later** in a meal, or choose **Select items for a recipe** in the library, tick the ingredients and enter their amounts. A recipe is logged as one item. A combo adds its separate items to another meal.
+
 ## Exercise and steps
 
 Open **Exercise → Log workout** and select a resistance exercise. Choose how many sets you performed and enter the reps per set. Enter optional total external weight in kilograms and rest in seconds after each set except the last. For two dumbbells, enter their combined weight. A blank weight is unknown, and zero means bodyweight. Use **Fill blanks from set 1** for repeated values. Add another exercise or save the session. You can also enter custom resistance movements.

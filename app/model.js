@@ -2,6 +2,41 @@ import { extraSeed, perUnit } from './nutrients.js'
 export const labels = ['Calories', 'Protein', 'Carbs', 'Fat', 'Fiber', 'Sodium'],
   units = ['kcal', 'g', 'g', 'g', 'g', 'mg'],
   meals = ['Breakfast', 'Lunch', 'Dinner', 'Snacks']
+export const categories = [
+  'Dairy',
+  'Protein',
+  'Vegetables',
+  'Fruit',
+  'Grains & bread',
+  'Oils',
+  'Condiments',
+  'Snacks',
+  'Drinks',
+  'Frozen',
+  'Other',
+]
+const seedCategory = {
+  paratha: 'Frozen',
+  wrap: 'Grains & bread',
+  oil: 'Oils',
+  salt: 'Condiments',
+  knorr: 'Condiments',
+  sugar: 'Condiments',
+  coffee: 'Drinks',
+  tea: 'Drinks',
+  milk: 'Dairy',
+  eagle: 'Dairy',
+}
+for (const id of 'egg chick raw salmon shrimp shrimpRaw prawn lentil mung red'.split(' '))
+  seedCategory[id] = 'Protein'
+// Foods saved before categories existed fall back to the sample list, then Other.
+export const categoryOf = (f) =>
+  categories.includes(f.category)
+    ? f.category
+    : (Object.hasOwn(seedCategory, f.id) && seedCategory[f.id]) || 'Other'
+// A food measured in g or ml can also have a known weight for one piece.
+export const pieceOf = (f) =>
+  ['g', 'ml'].includes(f?.unit) && Number.isFinite(f.piece) && f.piece > 0 ? f.piece : null
 export const colors = ['#0c755b', '#6856c7', '#e4a028', '#eb754f', '#328a58', '#4384bf']
 export const defaults = [2000, 50, 275, 78, 28, 2300]
 const base = [
@@ -182,6 +217,17 @@ export function nutrition(s, f, q = f.qty) {
 export function snapshot(s, p) {
   const f = lookup(s, p.id)
   return { ...p, name: f.name, unit: f.unit, trace: perUnit(s, f), n: nutrition(s, f, p.q) }
+}
+// Recipes hold plain foods, so a chosen recipe is replaced by its ingredients.
+export function recipeParts(s, items) {
+  const out = new Map()
+  const add = (id, q) => out.set(id, (out.get(id) || 0) + q)
+  for (const { id, q } of items) {
+    const f = lookup(s, id)
+    if (f.parts) for (const p of f.parts) add(p.id, (p.q * q) / f.yield)
+    else add(id, q)
+  }
+  return [...out].map(([id, q]) => ({ id, q: +q.toFixed(4) })).filter((p) => p.q > 0)
 }
 export const total = (s, items = []) => sum(items.map((p) => p.n || nutrition(s, lookup(s, p.id), p.q)))
 export const dayTotal = (s, day, typ = 'logs') => total(s, Object.values(s[typ][day] || {}).flat())

@@ -1,4 +1,4 @@
-import { loadDiary, iso, date, meals, snapshot, lookup } from './model.js'
+import { loadDiary, iso, date, meals, snapshot, lookup, categories, pieceOf } from './model.js'
 import { validate } from './storage.js'
 import { nutrients } from './nutrients.js'
 
@@ -62,6 +62,8 @@ export function addDay(s, source, d, selected, takeSteps) {
       item.yield = food.yield
     } else {
       item.n = food.n
+      if (categories.includes(food.category)) item.category = food.category
+      if (pieceOf(food)) item.piece = food.piece
       item.more = nutrients.map((_, i) =>
         Number.isFinite(food.more?.[i]) && food.more[i] >= 0 ? food.more[i] : null,
       )

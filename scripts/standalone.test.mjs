@@ -506,3 +506,83 @@ test('progress series compare recorded days with the target in effect', () => {
   assert.equal(measureSeries(s, day, 4, 'neck').change, -0.5)
   assert.equal(measureSeries(s, day, 4, 'waist').change, null)
 })
+import { parseLabel, mergeLabels, labelWarnings } from '../app/label.js'
+import { recipeParts, nutrition, categoryOf, pieceOf, lookup } from '../app/model.js'
+test('label text fills only what was read, per serving or per 100 g', () => {
+  const us = parseLabel(`Nutrition Facts
+about 6 servings per container
+Serving size 3 cookies (30g)
+Calories 140
+% Daily Value*
+Total Fat 79 9%
+Saturated Fat 2g 10%
+Trans Fat 0g
+Cholesterol Omg 0%
+Sodium 1,050mg 46%
+Total Carbohydrate 18g 7%
+Dietary Fiber Og 0%
+Total Sugars 9g
+Includes 8g Added Sugars 16%
+Protein 1g
+Vit. D 0mcg 0% * Calcium 10mg 0%
+Iron 0.4mg 2% * Potas. 70mg 2%
+2,000 calories a day is used for general nutrition advice.`)
+  assert.deepEqual([us.qty, us.unit, us.piece], [30, 'g', 10])
+  assert.deepEqual(us.n, [140, 1, 18, 7, 0, 1050])
+  assert.deepEqual(us.more, [9, 8, 2, 0, 70, 10, 0.4, null, null, null, 0, null])
+  assert(us.unsure.includes('3'))
+  const uk = parseLabel(`Typical values Per 100g Per 46g serving
+Energy 1571kJ 723kJ
+372kcal 171kcal
+Fat 4.8g 2.2g
+of which saturates 0.8g 0.4g
+mono-unsaturates 2.1g 1g
+Carbohydrate 67g 31g
+of which sugars 16g 7.4g
+Protein 12g 5.3g
+Salt 0.1g 0.05g
+Reference intake of an average adult (8400kJ/2000kcal)`)
+  assert.equal(uk.qty, 100)
+  assert.deepEqual(uk.n, [372, 12, 67, 4.8, '', 40])
+  assert.deepEqual(uk.more.slice(0, 3), [16, null, 0.8])
+  const second = parseLabel(`Per serving 25g Per 100g
+Energy 100kcal 400kcal
+Protein 2g 8g`)
+  assert.deepEqual([second.qty, second.n[0], second.n[1]], [100, 400, 8])
+  assert.deepEqual(parseLabel('Energy 2100kJ\nPer 100ml').n[0], 502)
+  assert.deepEqual(parseLabel('blurry photo').n, ['', '', '', '', '', ''])
+})
+test('label readings merge, mark doubt, reject impossible weights and check energy', () => {
+  const a = parseLabel('Per 100g\nProtein 8g\nFat 264g\nCarbohydrate 50g'),
+    b = parseLabel('Per 100g\nEnergy 250kcal\nProtein 3g\nCarbohydrate 50g')
+  const both = mergeLabels([a, b])
+  assert.equal(both.n[3], '')
+  assert.equal(both.n[0], 250)
+  assert(both.unsure.includes('1') && both.unsure.includes('0') && !both.unsure.includes('2'))
+  assert.equal(labelWarnings({ n: [32, 0, 76, 1, 0, 0] }).length, 1)
+  assert.equal(labelWarnings({ n: [320, 0, 76, 1, 0, 0] }).length, 0)
+})
+test('a selection with a recipe inside becomes a flat recipe with the same nutrition', () => {
+  const s = structuredClone(initial())
+  s.foods.push({ id: 'bar', name: 'Bar', unit: 'g', qty: 100, piece: 25, category: 'Snacks', note: '', n: [400, 8, 50, 20, 4, 100] })
+  const rows = [
+    { id: 'daal', q: 200 },
+    { id: 'oil', q: 5 },
+    { id: 'bar', q: 50 },
+  ]
+  const r = { id: 'r', name: 'Plate', unit: 'serving', qty: 1, yield: 1, note: '', parts: recipeParts(s, rows) }
+  s.foods.push(r)
+  validate(s)
+  const want = rows.map((p) => nutrition(s, lookup(s, p.id), p.q)).reduce((a, b) => a.map((v, i) => v + b[i]))
+  nutrition(s, r).forEach((v, i) => assert(Math.abs(v - want[i]) < 0.2))
+  assert.equal(r.parts.filter((p) => p.id === 'oil').length, 1)
+  assert.equal(categoryOf(lookup(s, 'milk')), 'Dairy')
+  assert.equal(categoryOf({ id: 'constructor' }), 'Other')
+  assert.equal(pieceOf(lookup(s, 'bar')), 25)
+  const d = '2032-02-01',
+    target = structuredClone(initial())
+  s.logs[d] = { 0: [snapshot(s, { id: 'bar', q: 25 })] }
+  addDay(target, readDays(s).source, d, [0], false)
+  assert.equal(lookup(target, 'bar').category, 'Snacks')
+  assert.equal(lookup(target, 'bar').piece, 25)
+})
