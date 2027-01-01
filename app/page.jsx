@@ -65,6 +65,7 @@ import { diarySession } from './session'
 import { UserRound } from 'lucide-react'
 import { connected } from './drive'
 import { keepStorage, saveFile } from './device'
+import { UpdateNotice, reloadIfReady } from './update'
 export default function App() {
   const [user, set] = useState(null)
   if (!user) return <Profiles enter={set} />
@@ -130,7 +131,7 @@ function Notebook({ user, exit }) {
   }
   const lock = async () => {
     await session.stop()
-    exit()
+    if (!reloadIfReady()) exit()
   }
   function backup() {
     saveFile('portion-' + today() + '.json', JSON.stringify(s, null, 2), 'application/json')
@@ -213,6 +214,7 @@ function Notebook({ user, exit }) {
             {account.name} · {status}
           </button>
         </div>
+        <UpdateNotice before={session.stop} />
         {error && (
           <div role="alert" className="warn row">
             {error}

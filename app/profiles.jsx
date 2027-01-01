@@ -6,6 +6,7 @@ import * as google from './drive'
 import Dish from './art'
 import { Dialog, useApp } from './ui'
 import { appleTouch, installed } from './device'
+import { UpdateNotice } from './update'
 export const client = () => window.PORTION_CLIENT_ID || localStorage.getItem('portion.webClient') || ''
 function Config() {
   const [id, set] = useState(client())
@@ -230,6 +231,7 @@ export function Profiles({ enter: open }) {
           if (ready && !busy) run(start)
         }}
       >
+        <UpdateNotice />
         <div className="tabs">
           {[
             ['open', 'Unlock'],
