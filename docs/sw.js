@@ -1,5 +1,5 @@
-const cache="portion-c7a1968c08f139fb"+'-'+self.registration.scope;
-const files=["./400Regular.woff","./700Bold.woff","./OFL.txt","./config.js","./favicon.svg","./index.html","./main.css","./main.js","./main.js.LEGAL.txt","./manifest.webmanifest","./portion-180.png","./portion-192.png","./portion-512.png","./setup.html"];
+const cache="portion-461843db6b7530d7"+'-'+self.registration.scope;
+const files=["./400Regular.woff","./700Bold.woff","./OFL.txt","./config.js","./favicon.svg","./index.html","./install.html","./main.css","./main.js","./main.js.LEGAL.txt","./manifest.webmanifest","./portion-180.png","./portion-192.png","./portion-512.png","./setup.html"];
 const fetchNew=async f=>{const r=await fetch(f+'?v='+cache.slice(8,24),{cache:'reload'});if(!r.ok)throw Error(f);return r};
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const got=await Promise.all(files.map(async f=>[f,await fetchNew(f)]));
@@ -11,6 +11,7 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise
 self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url);
  if(e.request.method!=='GET'||!url.href.startsWith(self.registration.scope))return;
- const file=e.request.mode==='navigate'?'./index.html':url.href;
+ const page=url.origin+url.pathname;
+ const file=e.request.mode!=='navigate'?url.href:page.endsWith('.html')?page:'./index.html';
  e.respondWith(caches.open(cache).then(async c=>(await c.match(file))||fetch(e.request).then(async r=>{if(r.ok&&/\/ocr-[^/]+$/.test(url.pathname))await c.put(url.href,r.clone()).catch(()=>{});return r})));
 });

@@ -70,6 +70,8 @@ The build recreates `docs/` from `app/` and `public/`. Commit generated changes 
 
 No custom domain is required. Keep the repository private and Pages disabled until you are ready. On an eligible plan choose **Settings → Pages → Deploy from a branch → main → /docs**. The project URL normally follows `https://OWNER.github.io/portion/`. GitHub Free supports Pages from public repositories. A private source repository generally needs a paid plan for Pages, and the published site can be public. An alternative is a static host connected to the private repo, with `npm ci && npm run build` and output folder `docs`. Prefer a dedicated HTTPS origin for a sensitive app. Other projects served from the same hostname share the browser storage and OAuth origin.
 
+Share the [phone installation guide](https://th-rishad.github.io/portion/install.html) with anyone who wants Portion on an iPhone or Android phone. Its source is `public/install.html`.
+
 For home screen use, open the hosted URL in Safari on iPhone or Chrome on Android and add it to the home screen. On iPhone, tap Share → Add to Home Screen, keep **Open as Web App** on, then open the new icon and create your profile there. iOS keeps Safari and the Home Screen app separate, so a diary started in Safari has to be exported under **My targets** and imported in the app. In the installed app, exports open the share sheet, where **Save to Files** keeps a copy. Select **Compact Today** to remember a condensed view for this browser. The optional shortcut URL ends in `/#today`. Home-screen installation gives you a web app icon with an offline shell. Live home-screen widgets, App Store packages, automatic step imports and background cloud jobs are outside this version.
 
 ## Storage and limitations
