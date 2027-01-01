@@ -1,0 +1,14 @@
+{
+  "name": "portion-diary",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22.13.0"},
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && node scripts/serve.mjs",
+    "test": "node scripts/check-tracker.mjs && node --test scripts/standalone.test.mjs"
+  },
+  "dependencies": {"react":"19.2.6","react-dom":"19.2.6","lucide-react":"1.31.0"},
+  "devDependencies": {"esbuild":"0.28.0","fake-indexeddb":"6.2.4"}
+}

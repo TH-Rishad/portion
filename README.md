@@ -1,0 +1,56 @@
+# Portion
+
+A private-by-default food diary and meal planner. This is a static web app with local profiles, optional Google Drive sync and no ChatGPT dependency. Publishing is a separate decision. The repository has no automatic deployment workflow.
+
+## Start on a computer
+
+Install [Node.js 22.13 or newer](https://nodejs.org/). From the repository root run
+
+```sh
+node scripts/serve.mjs
+```
+
+Open [localhost:4173](http://localhost:4173) in a current browser. The checked-in `docs/` build works without a package install. On Windows with Node installed, double-click `Start-Portion.cmd`. Keep the server running while using the site. The server binds to this computer only. Use HTTPS hosting for a phone. Opening index.html as a file is unsupported.
+
+## Start a profile
+
+1. Choose **This device** for local use, or follow the [Google Drive setup guide](public/setup.html) for optional sync. Read the formatted guide at [localhost:4173/setup.html](http://localhost:4173/setup.html) after launching.
+2. Choose a display name and unique passphrase. Save it securely. There is no recovery service.
+3. If migrating from the original tracker, export the JSON under **My targets → Export data**. Choose **Import an existing Portion diary** while creating a new profile. The previous installation stays independent.
+4. Set your targets or use the reference values until ready. Start with the editable sample food library. Your profile starts without meal records.
+5. Use **Planner → Weekly rotation** to reuse one to three meal combinations. Shopping combines ingredients, subtracts stock for that week and lists selected shortfalls.
+6. Select **Reports → Monthly** to generate a chart, totals, averages, target comparison and CSV or printable report. Entries are compared against goals in effect on each logged date. Days without food logs are excluded from food averages. Partial days count. Step averages count days with steps recorded, including zero.
+
+## Google Drive in brief
+
+Use a single Google Cloud project with the Drive API enabled. Create an OAuth client of type Web application, add your test users and authorize the JavaScript origin `http://localhost:4173`. Add the hosting origin later without its path. Request only `https://www.googleapis.com/auth/drive.appdata`. Supply the **public** client ID in Configure Google Drive or at build time via `PORTION_GOOGLE_CLIENT_ID`. Never put a client secret or access token in the repository. Use the same Cloud project on your other devices.
+
+Drive sync runs while connected and open. Reconnect after opening or token expiry. Use **Restore Drive** on a new device. Files live in a hidden app-specific folder. The backup file picker accepts a plain Portion JSON export, not a cloud snapshot. See the setup page for conflict handling, privacy and limitations. Before relying on sync, create a test profile and verify a round trip from a different browser.
+
+## Build and test
+
+```sh
+npm ci
+npm test
+npm run build
+npm start
+```
+
+The build recreates `docs/` from `app/` and `public/`. Commit generated changes with their sources if using GitHub Pages. The tests cover calculations, reports, simulated sync, encrypted storage and profile separation. Live Google authorization requires your own OAuth setup.
+
+## Hosting later
+
+No custom domain is required. Keep the repository private and Pages disabled until you are ready. On an eligible plan choose **Settings → Pages → Deploy from a branch → main → /docs**. The project URL normally follows `https://OWNER.github.io/portion/`. GitHub Free supports Pages from public repositories. A private source repository generally needs a paid plan for Pages, and the published site can be public. An alternative is a static host connected to the private repo, with `npm ci && npm run build` and output folder `docs`. Prefer a dedicated HTTPS origin for a sensitive app. Other projects served from the same hostname share the browser storage and OAuth origin.
+
+For home screen use, open the hosted URL in Safari on iPhone or Chrome on Android and add it to the home screen. This installs a web app icon with an offline shell. Live home-screen widgets, App Store packages, automatic step imports and background cloud jobs are outside this version.
+
+## Storage and limitations
+
+- Local profile data is compressed and encrypted using browser Web Crypto with AES-GCM and a passphrase-derived key before IndexedDB storage. Nicknames and operational metadata are visible locally. Lock when finished. Recovery requires a backup or the correct passphrase and existing data.
+- No backend stores users' meals in GitHub. The hosted site serves code, fonts, example foods and recipe templates. Device-only profiles need no Google login. A host can log web requests. Users should trust the host and its code before entering personal data.
+- Drive stores encrypted revisions with opaque profile and revision identifiers. No token is persisted. Old revisions accumulate. There is no silent last-writer-wins conflict resolution. Use a local export before switching devices or changing hosting origins.
+- Any JSON, CSV or printed report exported manually contains readable personal data. Keep it private. This app has not undergone an independent security audit. Before public use review Google OAuth production requirements, retention, privacy disclosures and account recovery.
+- Targets are estimates, not medical advice. Data sources include food labels, [USDA SR Legacy](https://fdc.nal.usda.gov/download-datasets/), [FDA Daily Values](https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels) and [Calculator.net](https://www.calculator.net/calorie-calculator.html). The app does not send your measurements to those sites.
+- [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) · [Google Identity Services](https://developers.google.com/identity/oauth2/web/guides/use-token-model) · [Drive app data](https://developers.google.com/workspace/drive/api/guides/appdata).
+
+Fonts are distributed under the included OFL. Bundled library notices are included in the static build.

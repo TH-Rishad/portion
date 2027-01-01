@@ -1,0 +1,24 @@
+import {build} from 'esbuild'
+import {cp,rm,writeFile,readdir,readFile} from 'node:fs/promises'
+import {createHash} from 'node:crypto'
+const client=process.env.PORTION_GOOGLE_CLIENT_ID||''
+if(client&&!/^[\w-]+\.apps\.googleusercontent\.com$/.test(client))throw Error('Expected a public web client ID.')
+await rm('docs',{recursive:true,force:true})
+await cp('public','docs',{recursive:true})
+await build({entryPoints:['app/main.jsx'],outdir:'docs',bundle:true,jsx:'automatic',minify:true,legalComments:'external',target:['safari16.4','chrome110'],external:['./400Regular.woff','./700Bold.woff'],define:{'process.env.NODE_ENV':'"production"'}})
+await writeFile('docs/config.js','window.PORTION_CLIENT_ID='+JSON.stringify(client))
+const files=(await readdir('docs')).sort()
+const hash=createHash('sha256')
+for(const path of files)hash.update(await readFile('docs/'+path))
+const cache='portion-'+hash.digest('hex').slice(0,16)
+await writeFile('docs/sw.js',`const cache=${JSON.stringify(cache)}+'-'+self.registration.scope;
+const files=${JSON.stringify(files.map(x=>'./'+x))};
+self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(files))));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('portion-')&&k.endsWith('-'+self.registration.scope)&&k!==cache).map(k=>caches.delete(k))))));
+self.addEventListener('fetch',e=>{
+ const url=new URL(e.request.url);
+ if(e.request.method!=='GET'||!url.href.startsWith(self.registration.scope))return;
+ const file=e.request.mode==='navigate'?'./index.html':url.href;
+ e.respondWith(caches.open(cache).then(async c=>(await c.match(file))||fetch(e.request)));
+});`)
+console.log('Built',cache,'in docs/')

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.log
+.env*
+*.pem
+*.key
+*.p12
+*.sqlite*
+*.db
+*.csv
+client_secret*
+credentials*
+portion-*.json
+backups/
+.DS_Store
