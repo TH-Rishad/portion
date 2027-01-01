@@ -5,6 +5,7 @@ import { initial, loadDiary } from './model'
 import * as google from './drive'
 import Dish from './art'
 import { Dialog, useApp } from './ui'
+import { appleTouch, installed } from './device'
 export const client = () => window.PORTION_CLIENT_ID || localStorage.getItem('portion.webClient') || ''
 function Config() {
   const [id, set] = useState(client())
@@ -207,6 +208,13 @@ export function Profiles({ enter }) {
               ? 'Keep an encrypted local copy and sync encrypted revisions to the Google account you select.'
               : 'This browser stores your diary. Clearing site data removes it. Export regularly or enable Drive later.'}
           </small>
+        )}
+        {create && !profiles.length && appleTouch() && (
+          <p className="homeHint">
+            {installed()
+              ? 'This app keeps its own diary, separate from Safari. To bring one over, export it in Safari under My targets, then import it below.'
+              : 'Using an iPhone or iPad? In Safari, tap Share, then Add to Home Screen, and create your profile in the app that appears. Safari and the Home Screen app do not share a diary.'}
+          </p>
         )}
         {(restore || (create && cloud)) && <Config />}
         {restore && (

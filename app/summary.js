@@ -1,3 +1,4 @@
+import { saveFile } from './device.js'
 import { report, dayTotal, labels, units, defaults, target } from './model.js'
 import { nutrients, combineExtra, dayRows } from './nutrients.js'
 import { trainingStats } from './training.js'
@@ -136,9 +137,5 @@ export function exportReport(s, days) {
   const csv = monthRows(s, days)
     .map((row) => row.map((x) => '"' + String(x ?? '').replaceAll('"', '""') + '"').join(','))
     .join('\r\n')
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }))
-  a.download = 'portion-' + days[0].slice(0, 7) + '.csv'
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 3000)
+  return saveFile('portion-' + days[0].slice(0, 7) + '.csv', '\uFEFF' + csv, 'text/csv;charset=utf-8')
 }
