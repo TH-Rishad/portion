@@ -1,0 +1,145 @@
+.water .quickBar {
+  margin: 14px 0;
+}
+.water .quickBar i {
+  background: #4384bf;
+}
+.water .weigh {
+  margin-bottom: 0;
+}
+.measures .row {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.measures .fields {
+  margin: 16px 0;
+}
+.measures form > small {
+  display: block;
+  margin-bottom: 10px;
+  color: #bc483a;
+}
+.glanceWater {
+  gap: 8px;
+}
+.glanceWater span {
+  margin-right: auto;
+}
+.progress select {
+  max-width: 100%;
+}
+.lead {
+  margin: 12px 0 8px;
+}
+.lead strong {
+  display: block;
+  font-size: 1.5rem;
+}
+.chart {
+  position: relative;
+  touch-action: pan-y;
+}
+.chart:focus-visible {
+  outline: 3px solid #71bf9e;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.chart svg {
+  display: block;
+  position: absolute;
+}
+.chart text {
+  font-size: 12px;
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.chart .aimName {
+  font-weight: 700;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: white;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.chart .grid {
+  stroke: var(--line);
+}
+.chart .cross {
+  stroke: #9fb0a8;
+}
+.chart .aim {
+  fill: none;
+  stroke: #4b5d55;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.chart .dot {
+  stroke: white;
+  stroke-width: 2;
+}
+.chart .tip {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  display: grid;
+  gap: 2px;
+  padding: 8px 11px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px #172e2822;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.chartTable {
+  margin-top: 10px;
+}
+.chartTable > div {
+  max-height: 260px;
+  overflow: auto;
+}
+.chartTable table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.chartTable th,
+.chartTable td {
+  text-align: right;
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.chartTable th:first-child,
+.chartTable td:first-child {
+  text-align: left;
+}
+.tapes,
+.progressLog {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 18px;
+  align-items: start;
+}
+@media (max-width: 925px) {
+  .tapes,
+  .progressLog {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  .chartTable,
+  .progressLog {
+    display: none;
+  }
+  .progress {
+    break-inside: avoid;
+  }
+}

@@ -255,3 +255,104 @@ test('thirteen resistance presets, different rest intervals and set count change
   assert(!validSession(entry([{ kg: 10, reps: 5, rest: -1 }, sets[2]])))
   assert.throws(() => resizeSets([], 0))
 })
+
+import {
+  saveWater,
+  saveMeasures,
+  priorMeasure,
+  waterGoal,
+  exerciseGoal,
+  weightGoal,
+  nutrientSeries,
+  waterSeries,
+  exerciseSeries,
+  weightSeries,
+  measureSeries,
+} from '../app/body.js'
+test('water and weekly measurements save, validate and reach the report', async () => {
+  const { key, record, state: s } = await make()
+  const monday = '2032-01-05',
+    friday = '2032-01-09'
+  saveWater(s, friday, 750)
+  saveMeasures(s, friday, { neck: 38, waist: 88.5, bicep: '' })
+  assert.deepEqual(s.measures, { [monday]: { neck: 38, waist: 88.5 } })
+  saveMeasures(s, '2032-01-11', { neck: 38, waist: 88 })
+  assert.equal(Object.keys(s.measures).length, 1)
+  saveMeasures(s, '2032-01-12', { waist: 87 })
+  assert.deepEqual(priorMeasure(s, '2032-01-14', 'waist'), { week: monday, cm: 88 })
+  assert.equal(priorMeasure(s, friday, 'waist'), null)
+  assert.throws(() => saveMeasures(s, friday, { waist: 5 }))
+  assert.throws(() => saveWater(s, friday, -1))
+  assert.equal(validate(s), s)
+  assert.deepEqual(await unseal(key, await seal(key, record, s)), s)
+  const rows = monthRows(s, [monday, friday]),
+    head = rows.find((r) => r[0] === 'Date')
+  const cell = (d, name) => rows.find((r) => r[0] === d)[head.indexOf(name)]
+  assert.equal(cell(friday, 'Water ml'), 750)
+  assert.equal(cell(monday, 'Waist cm (week starting)'), 88)
+  for (const bad of [
+    { water: { x: 1 } },
+    { water: { [friday]: 1.5 } },
+    { water: [] },
+    { measures: { [friday]: { neck: 38 } } },
+    { measures: { [monday]: {} } },
+    { measures: { [monday]: { hip: 90 } } },
+  ])
+    assert.throws(() => validate({ ...s, ...bad }), /Invalid/)
+  saveWater(s, friday, null)
+  saveMeasures(s, friday, {})
+  assert.deepEqual([s.water, Object.keys(s.measures)], [{}, ['2032-01-12']])
+})
+test('progress series compare recorded days with the target in effect', () => {
+  const s = structuredClone(initial()),
+    day = '2032-01-28' // Wednesday
+  assert.equal(waterGoal(s, day), 2000)
+  assert.equal(exerciseGoal(s, day), null)
+  assert.equal(weightGoal(s, day), null)
+  const n = [2200, 140, 230, 70, 30, 2300]
+  s.targets['2032-01-20'] = {
+    n,
+    profile: { goal: 1, goalKg: 74, weight: 80, lifts: 3, minutes: 60, water: 3000 },
+  }
+  assert.equal(exerciseGoal(s, day), 180)
+  assert.equal(weightGoal(s, day), 74)
+  s.targets['2032-01-27'] = { n, profile: { goal: 0, weight: 77, lifts: 3, minutes: 60, weeklyMinutes: 200 } }
+  assert.equal(exerciseGoal(s, day), 200)
+  assert.equal(weightGoal(s, day), 77)
+  s.water = { '2032-01-19': 1000, '2032-01-20': 2000, '2032-01-29': 9000 }
+  const water = waterSeries(s, day, 4)
+  assert.equal(water.points.length, 24)
+  assert.equal(water.points.at(-1).from, day)
+  assert.deepEqual([water.count, water.avg, water.goal], [2, 1500, 2500])
+  const byWeek = waterSeries(s, day, 13)
+  assert.equal(byWeek.points.length, 13)
+  assert.equal(byWeek.points.at(-2).value, 1500)
+  assert.equal(byWeek.points.at(-1).value, null)
+  s.logs['2032-01-20'] = { 0: [snapshot(s, { id: 'egg', q: 2 })] }
+  const food = nutrientSeries(s, day, 4, 0)
+  assert.equal(food.count, 1)
+  assert.equal(food.goal, 2200)
+  const lift = (id, minutes) => ({
+    id,
+    type: 'Strength',
+    title: 'Upper',
+    minutes,
+    note: '',
+    exercises: [{ name: 'Row', sets: [{ reps: 8, kg: 40, rest: null }] }],
+  })
+  s.workouts = { '2032-01-14': [lift('a', 60)], '2032-01-21': [lift('b', 90)], [day]: [lift('c', 30)] }
+  const work = exerciseSeries(s, day, 4)
+  assert.deepEqual(
+    work.points.map((p) => p.value),
+    [0, 60, 90, 30],
+  )
+  assert.equal(work.avg, 75)
+  assert.equal(work.goal, null)
+  s.weights = { '2031-12-01': 82, '2032-01-10': 80, '2032-01-24': 78.5, '2032-02-01': 70 }
+  const kg = weightSeries(s, day, 4)
+  assert.deepEqual([kg.count, kg.last, kg.change], [2, 78.5, -1.5])
+  saveMeasures(s, '2032-01-08', { neck: 39 })
+  saveMeasures(s, '2032-01-22', { neck: 38.5, waist: 90 })
+  assert.equal(measureSeries(s, day, 4, 'neck').change, -0.5)
+  assert.equal(measureSeries(s, day, 4, 'waist').change, null)
+})

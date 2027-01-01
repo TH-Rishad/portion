@@ -50,6 +50,7 @@ import Dish from './art'
 import { Library, FoodEditor, MealEditor } from './foods'
 import { Planner, Shopping } from './planning'
 import { WeightCard } from './goals'
+import { WaterCard, MeasureCard } from './body-cards'
 import { Reports, Goals } from './analysis'
 const menu = [
   ['Food diary', BookOpen, Diary],
@@ -135,7 +136,9 @@ function Notebook({ user, exit }) {
     setTimeout(() => URL.revokeObjectURL(u), 1000)
   }
   const close = () => open(null)
-  const go = (i) => {
+  const [reportView, setReportView] = useState(1)
+  const go = (i, view) => {
+    if (view != null) setReportView(view)
     if (compact) showCompact(false)
     setTab(i)
     close()
@@ -164,6 +167,8 @@ function Notebook({ user, exit }) {
         pick,
         flash,
         backup,
+        reportView,
+        setReportView,
       }}
     >
       <header>
@@ -415,9 +420,11 @@ function Diary() {
             <small>Sodium is a daily limit.</small>
             <More items={dayRows(s, day)} />
           </section>
+          <WaterCard key={'water' + day + ':' + s.water?.[day]} />
           <Steps key={'steps' + day + ':' + s.steps?.[day]} />
           <TrainingCard />
           <WeightCard key={day} />
+          <MeasureCard key={'tape' + day + JSON.stringify(s.measures)} />
         </aside>
       </div>
     </>

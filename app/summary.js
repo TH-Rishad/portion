@@ -2,6 +2,7 @@ import { report, dayTotal, labels, units, defaults, target } from './model.js'
 import { nutrients, combineExtra, dayRows } from './nutrients.js'
 import { trainingStats } from './training.js'
 import { stepStats } from './routine.js'
+import { tapes, waterGoal } from './body.js'
 
 const rounded = (n) => (n == null ? '' : Math.round(n * 100) / 100)
 export function monthRows(s, days) {
@@ -100,6 +101,9 @@ export function monthRows(s, days) {
       'Weight kg',
       ...labels.map((x, i) => x + ' ' + units[i]),
       ...labels.map((x, i) => x + ' target ' + units[i]),
+      'Water ml',
+      'Water target ml',
+      ...tapes.map(([, name]) => name + ' cm (week starting)'),
       'Workouts',
       'Minutes',
       'Strength sets',
@@ -117,6 +121,9 @@ export function monthRows(s, days) {
       s.weights?.[d] ?? '',
       ...(logged.includes(d) ? dayTotal(s, d).map(rounded) : labels.map(() => '')),
       ...(target(s, d)?.n || defaults),
+      s.water?.[d] ?? '',
+      waterGoal(s, d),
+      ...tapes.map(([key]) => s.measures?.[d]?.[key] ?? ''),
       ...(t.sessions
         ? [
             t.sessions,

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { week } from './model'
 import { stepStats } from './routine'
+import { maxWater, referenceWater } from './body'
 import { Download } from 'lucide-react'
 import { Tabs, Dialog, Field, Qty, useApp, today, fmt, num, valid } from './ui'
 import {
@@ -46,8 +47,11 @@ export function Goals() {
     (p.goalKg >= 35 && p.goalKg <= 300 && (p.goal === 1 ? p.goalKg < p.weight : p.goalKg > p.weight))
   const referenceOnly = !p.mode && (p.level === 0 || (p.goal === 1 && !fixed && p.pace === 1000))
   const low = n && (n[0] < (p.sex === 'm' ? 1500 : 1200) || n[2] <= 0)
+  const optional = (v, max) => v == null || v === '' || whole(v, max)
   const validInputs =
     !!start &&
+    optional(p.water, maxWater) &&
+    optional(p.weeklyMinutes, 10080) &&
     n &&
     n.every(valid) &&
     !referenceOnly &&
@@ -402,6 +406,37 @@ export function Goals() {
           </div>
         </>
       )}
+      <h3>Water and exercise</h3>
+      <div className="fields two">
+        <Field label="Water per day (ml)">
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={maxWater}
+            step={1}
+            placeholder={referenceWater}
+            value={p.water ?? ''}
+            onChange={(e) => u({ water: e.target.value === '' ? '' : +e.target.value })}
+          />
+        </Field>
+        <Field label="Exercise per week (minutes)">
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={10080}
+            step={1}
+            placeholder={p.lifts > 0 && p.minutes > 0 ? p.lifts * p.minutes : 'No target'}
+            value={p.weeklyMinutes ?? ''}
+            onChange={(e) => u({ weeklyMinutes: e.target.value === '' ? '' : +e.target.value })}
+          />
+        </Field>
+      </div>
+      <small>
+        Optional. Left empty, water uses a 2,000 ml reference for drinks, and exercise uses your sessions
+        × minutes when you have set them. Needs vary with heat, body size and training.
+      </small>
       <Field label="Apply from">
         <input type="date" value={start} onChange={(e) => when(e.target.value)} />
       </Field>
