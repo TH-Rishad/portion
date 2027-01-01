@@ -2,6 +2,30 @@
 
 A private-by-default food diary and meal planner. This is a static web app with local profiles, optional Google Drive sync and no ChatGPT dependency. Publishing is a separate decision. The repository has no automatic deployment workflow.
 
+## Install on your phone
+
+Portion is a website that works like an app once it is on your Home Screen. There is nothing to download from an app store. The [full installation guide](https://th-rishad.github.io/portion/install.html) also covers backups, moving to a new phone and common problems.
+
+### iPhone (Safari, iOS 16.4 or later)
+
+1. Open [th-rishad.github.io/portion](https://th-rishad.github.io/portion/) in **Safari**.
+2. Tap **Share**. If you don't see it, tap the menu button beside the address first (three dots on iOS 26).
+3. Scroll down and tap **Add to Home Screen**. If **Open as Web App** appears, leave it on. Tap **Add**.
+4. Open **Portion** from the Home Screen and create your profile there. Safari keeps a separate diary.
+
+### Android (Chrome)
+
+1. Open [th-rishad.github.io/portion](https://th-rishad.github.io/portion/) in **Chrome**.
+2. Tap the three dots to the right of the address.
+3. Tap **Install and create shortcut**, or **Add to Home screen** in some versions, then **Install**.
+4. Open **Portion** from the Home screen or app list and create your profile.
+
+### Create your profile
+
+Choose **This device**, then enter a name and a passphrase of at least 10 characters. Save the passphrase somewhere safe, because nobody can reset it. Choose **Device + Drive** only if the site's owner has added your Gmail address. See [Sync with Google Drive](https://th-rishad.github.io/portion/install.html#drive).
+
+The guide page's source is `public/install.html`. Keep these steps in line with it.
+
 ## Start on a computer
 
 Install [Node.js 22.13 or newer](https://nodejs.org/). From the repository root run
@@ -69,8 +93,6 @@ The build recreates `docs/` from `app/` and `public/`. Commit generated changes 
 ## Hosting later
 
 No custom domain is required. Keep the repository private and Pages disabled until you are ready. On an eligible plan choose **Settings → Pages → Deploy from a branch → main → /docs**. The project URL normally follows `https://OWNER.github.io/portion/`. GitHub Free supports Pages from public repositories. A private source repository generally needs a paid plan for Pages, and the published site can be public. An alternative is a static host connected to the private repo, with `npm ci && npm run build` and output folder `docs`. Prefer a dedicated HTTPS origin for a sensitive app. Other projects served from the same hostname share the browser storage and OAuth origin.
-
-Share the [phone installation guide](https://th-rishad.github.io/portion/install.html) with anyone who wants Portion on an iPhone or Android phone. Its source is `public/install.html`.
 
 For home screen use, open the hosted URL in Safari on iPhone or Chrome on Android and add it to the home screen. On iPhone, tap Share → Add to Home Screen, keep **Open as Web App** on, then open the new icon and create your profile there. iOS keeps Safari and the Home Screen app separate, so a diary started in Safari has to be exported under **My targets** and imported in the app. In the installed app, exports open the share sheet, where **Save to Files** keeps a copy. Select **Compact Today** to remember a condensed view for this browser. The optional shortcut URL ends in `/#today`. Home-screen installation gives you a web app icon with an offline shell. Live home-screen widgets, App Store packages, automatic step imports and background cloud jobs are outside this version.
 
