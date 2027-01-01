@@ -1,0 +1,99 @@
+.cats {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 3px;
+  max-width: 100%;
+}
+.cats .chip {
+  flex: none;
+  min-height: 36px;
+  font-size: 0.85rem;
+}
+.cats .chip[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+.pickbar {
+  margin: 14px 0;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.selected .part {
+  grid-template-columns: minmax(0, 1fr) 76px minmax(44px, auto) 30px;
+}
+.selected .part select {
+  width: 72px;
+  min-width: 0;
+  padding: 6px 20px 6px 8px;
+  background-position: right 5px center;
+}
+.pickbar.picking {
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 4px 16px #1b3a2626;
+}
+label.filePick {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  position: relative;
+  cursor: pointer;
+}
+.filePick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.cropper {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 8px auto;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.cropper img {
+  display: block;
+  max-width: 100%;
+  max-height: 52vh;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.cropBox {
+  position: absolute;
+  border: 2px solid #baf783;
+  box-shadow: 0 0 0 2000px #10241d80;
+}
+.cropBox i {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+  cursor: move;
+}
+.cropBox i:after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  background: #baf783;
+  border: 2px solid #10241d;
+}
+.labelPhoto {
+  display: block;
+  max-width: 100%;
+  max-height: 46vh;
+  margin: 0 auto;
+  border-radius: 8px;
+}

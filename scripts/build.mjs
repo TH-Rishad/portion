@@ -18,6 +18,14 @@ await build({
   define: { 'process.env.NODE_ENV': '"production"' },
 })
 await writeFile('docs/config.js', 'window.PORTION_CLIENT_ID=' + JSON.stringify(client))
+// The label reader runs in the browser. It is downloaded on the first scan, not at install.
+const reader = {
+  'ocr-worker.js': 'node_modules/tesseract.js/dist/worker.min.js',
+  'ocr-core.js': 'node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js',
+  'ocr-eng.traineddata.gz': 'node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
+  'ocr-LICENSE.txt': 'node_modules/tesseract.js-core/LICENSE',
+}
+for (const [name, source] of Object.entries(reader)) await cp(source, 'docs/' + name)
 const files = (await readdir('docs')).sort()
 const hash = createHash('sha256')
 for (const path of files) hash.update(await readFile('docs/' + path))
@@ -25,14 +33,14 @@ const cache = 'portion-' + hash.digest('hex').slice(0, 16)
 await writeFile(
   'docs/sw.js',
   `const cache=${JSON.stringify(cache)}+'-'+self.registration.scope;
-const files=${JSON.stringify(files.map((x) => './' + x))};
+const files=${JSON.stringify(files.filter((x) => !(x in reader)).map((x) => './' + x))};
 self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(files))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('portion-')&&k.endsWith('-'+self.registration.scope)&&k!==cache).map(k=>caches.delete(k))))));
 self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url);
  if(e.request.method!=='GET'||!url.href.startsWith(self.registration.scope))return;
  const file=e.request.mode==='navigate'?'./index.html':url.href;
- e.respondWith(caches.open(cache).then(async c=>(await c.match(file))||fetch(e.request)));
+ e.respondWith(caches.open(cache).then(async c=>(await c.match(file))||fetch(e.request).then(async r=>{if(r.ok&&/\\/ocr-[^/]+$/.test(url.pathname))await c.put(url.href,r.clone()).catch(()=>{});return r})));
 });`,
 )
 console.log('Built', cache, 'in docs/')

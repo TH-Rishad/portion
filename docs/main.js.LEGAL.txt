@@ -70,6 +70,7 @@ lucide-react/dist/esm/icons/book-open.mjs:
 lucide-react/dist/esm/icons/bookmark.mjs:
 lucide-react/dist/esm/icons/calendar-check.mjs:
 lucide-react/dist/esm/icons/calendar-days.mjs:
+lucide-react/dist/esm/icons/camera.mjs:
 lucide-react/dist/esm/icons/chart-column.mjs:
 lucide-react/dist/esm/icons/chart-no-axes-column.mjs:
 lucide-react/dist/esm/icons/check.mjs:
@@ -95,6 +96,8 @@ lucide-react/dist/esm/icons/printer.mjs:
 lucide-react/dist/esm/icons/refresh-cw.mjs:
 lucide-react/dist/esm/icons/repeat-2.mjs:
 lucide-react/dist/esm/icons/rotate-ccw.mjs:
+lucide-react/dist/esm/icons/rotate-cw.mjs:
+lucide-react/dist/esm/icons/scan-line.mjs:
 lucide-react/dist/esm/icons/search.mjs:
 lucide-react/dist/esm/icons/settings-2.mjs:
 lucide-react/dist/esm/icons/shopping-basket.mjs:
