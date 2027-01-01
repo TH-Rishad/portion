@@ -1,4 +1,4 @@
-const cache="portion-461843db6b7530d7"+'-'+self.registration.scope;
+const cache="portion-9dc7e5e7cd0d2b21"+'-'+self.registration.scope;
 const files=["./400Regular.woff","./700Bold.woff","./OFL.txt","./config.js","./favicon.svg","./index.html","./install.html","./main.css","./main.js","./main.js.LEGAL.txt","./manifest.webmanifest","./portion-180.png","./portion-192.png","./portion-512.png","./setup.html"];
 const fetchNew=async f=>{const r=await fetch(f+'?v='+cache.slice(8,24),{cache:'reload'});if(!r.ok)throw Error(f);return r};
 self.addEventListener('install',e=>e.waitUntil((async()=>{
