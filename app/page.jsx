@@ -63,6 +63,7 @@ import { Profiles, Account, Reconnect } from './profiles'
 import { diarySession } from './session'
 import { UserRound } from 'lucide-react'
 import { connected } from './drive'
+import { keepStorage, saveFile } from './device'
 export default function App() {
   const [user, set] = useState(null)
   if (!user) return <Profiles enter={set} />
@@ -104,6 +105,7 @@ function Notebook({ user, exit }) {
       session.sync(!!user.enable).catch(() => {})
     }
     session.broadcast()
+    keepStorage()
     refresh()
     const periodic = setInterval(refresh, 90000)
     window.addEventListener('beforeunload', guard)
@@ -130,12 +132,7 @@ function Notebook({ user, exit }) {
     exit()
   }
   function backup() {
-    const u = URL.createObjectURL(new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' }))
-    const a = document.createElement('a')
-    a.href = u
-    a.download = 'portion-' + today() + '.json'
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(u), 1000)
+    saveFile('portion-' + today() + '.json', JSON.stringify(s, null, 2), 'application/json')
   }
   const close = () => open(null)
   const go = (i) => {

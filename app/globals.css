@@ -2193,3 +2193,50 @@ details p {
 .setSummary > div {
   display: contents;
 }
+
+/* iPhone: keep content clear of the status bar, rounded corners and home bar */
+.homeHint {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--wash);
+  color: #165541;
+  font-size: 0.88rem;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+header {
+  margin-top: calc(-1 * env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+}
+dialog {
+  max-height: calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+.modal {
+  max-height: calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+@media (max-width: 760px) {
+  .diary,
+  .library {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  nav {
+    padding-inline: calc(4px + env(safe-area-inset-left)) calc(4px + env(safe-area-inset-right));
+  }
+  .glance .energy {
+    order: 0;
+  }
+  .link,
+  .help {
+    min-height: 40px;
+  }
+  .accountLine {
+    margin: -12px 0 2px;
+  }
+  .notify:not(:empty) {
+    bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+}
