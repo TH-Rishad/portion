@@ -42,7 +42,8 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise
 self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url);
  if(e.request.method!=='GET'||!url.href.startsWith(self.registration.scope))return;
- const file=e.request.mode==='navigate'?'./index.html':url.href;
+ const page=url.origin+url.pathname;
+ const file=e.request.mode!=='navigate'?url.href:page.endsWith('.html')?page:'./index.html';
  e.respondWith(caches.open(cache).then(async c=>(await c.match(file))||fetch(e.request).then(async r=>{if(r.ok&&/\\/ocr-[^/]+$/.test(url.pathname))await c.put(url.href,r.clone()).catch(()=>{});return r})));
 });`,
 )
