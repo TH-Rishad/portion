@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f6f8f6" />
+    <meta name="description" content="Add Portion to an iPhone or Android phone in about a minute." />
+    <!-- Adding this page itself to a Home Screen still installs and opens Portion. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Portion" />
+    <title>Install Portion on your phone</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./portion-180.png" />
+    <link rel="icon" href="./favicon.svg" />
+    <link rel="stylesheet" href="./main.css" />
+    <style>
+      html {
+        scroll-padding-top: 16px;
+      }
+      main {
+        max-width: 660px;
+        padding: 30px 0 60px;
+      }
+      h1 {
+        margin: 26px 0 12px;
+      }
+      h2 {
+        margin-bottom: 4px;
+      }
+      h3 {
+        margin-top: 22px;
+      }
+      p,
+      li {
+        line-height: 1.6;
+        color: #3d574c;
+        font-size: 1rem;
+      }
+      p {
+        margin: 10px 0;
+      }
+      section {
+        padding: 22px;
+        margin-top: 20px;
+      }
+      ol,
+      ul {
+        padding-left: 24px;
+        margin: 12px 0;
+      }
+      li {
+        margin: 12px 0;
+        padding-left: 5px;
+      }
+      li::marker {
+        font-weight: 700;
+        color: var(--green);
+      }
+      li svg {
+        width: 21px;
+        height: 21px;
+        margin: -3px 2px 0;
+        fill: none;
+        stroke: var(--green);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .phones {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .phones a {
+        display: grid;
+        place-items: center;
+        min-height: 50px;
+        border-radius: 12px;
+        background: var(--green);
+        color: white;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .tip {
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: var(--wash);
+        color: #165541;
+      }
+      .address {
+        display: inline-block;
+        overflow-wrap: anywhere;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="./">Open Portion</a>
+      <h1>Install Portion on your phone</h1>
+      <p>
+        Portion is a free website that works like an app once you add it to your Home Screen. There is
+        nothing to download from the App Store or Google Play, and no account to sign up for.
+      </p>
+      <div class="phones">
+        <a href="#iphone">iPhone</a>
+        <a href="#android">Android</a>
+      </div>
+
+      <section class="card" id="iphone">
+        <h2>iPhone</h2>
+        <p>Use Safari. You need iOS 16.4 or later.</p>
+        <ol>
+          <li>
+            In <strong>Safari</strong>, open
+            <a class="address" href="./">th-rishad.github.io/portion</a>
+          </li>
+          <li>
+            Tap the <strong>Share</strong> button, a square with an arrow
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 15V3M8 6.5 12 3l4 3.5M8 10H5v11h14V10h-3" />
+            </svg>
+            pointing up. If you don’t see it, tap the menu button beside the address first (three dots
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5" />
+            </svg>
+            on iOS 26), then <strong>Share</strong>.
+          </li>
+          <li>Scroll down the list and tap <strong>Add to Home Screen</strong>.</li>
+          <li>
+            If you see <strong>Open as Web App</strong>, leave it on. Tap <strong>Add</strong>.
+          </li>
+          <li>
+            Close Safari and open <strong>Portion</strong> from your Home Screen, then
+            <a href="#profile">create your profile</a> there.
+          </li>
+        </ol>
+        <p class="tip">
+          Create your profile in the Home Screen app, not in Safari. The iPhone keeps the two separate, so
+          a diary started in Safari does not appear in the app.
+        </p>
+        <p>
+          <strong>No “Add to Home Screen” in the list?</strong> Scroll to the bottom, tap
+          <strong>Edit Actions</strong> and add it.
+        </p>
+      </section>
+
+      <section class="card" id="android">
+        <h2>Android</h2>
+        <p>Use Chrome, updated from Google Play.</p>
+        <ol>
+          <li>
+            In <strong>Chrome</strong>, open
+            <a class="address" href="./">th-rishad.github.io/portion</a>
+          </li>
+          <li>
+            Tap the three dots
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3.5" />
+            </svg>
+            to the right of the address.
+          </li>
+          <li>
+            Tap <strong>Install and create shortcut</strong>. Some versions of Chrome call it
+            <strong>Add to Home screen</strong>.
+          </li>
+          <li>Tap <strong>Install</strong> and follow what your phone shows.</li>
+          <li>
+            Open <strong>Portion</strong> from your Home screen or app list, then
+            <a href="#profile">create your profile</a>.
+          </li>
+        </ol>
+        <p>
+          <strong>Using Samsung Internet?</strong> Tap the install icon in its menu bar. If there isn’t
+          one, use Chrome.
+        </p>
+      </section>
+
+      <section class="card" id="profile">
+        <h2>Create your profile</h2>
+        <ol>
+          <li>
+            Choose <strong>This device</strong>. Your diary is encrypted and stays on your phone.
+          </li>
+          <li>
+            Enter a name and a passphrase of at least 10 characters, then tap
+            <strong>Create and open</strong>.
+          </li>
+          <li>Set your daily targets, or skip that for now, and log your first meal.</li>
+        </ol>
+        <p class="tip">
+          Save your passphrase somewhere safe, such as a password manager. Nobody can reset it for you,
+          and without it your diary cannot be opened.
+        </p>
+        <p>
+          <strong>Device + Drive</strong> syncs through Google Drive. It is still being tested and only
+          works for people the site’s owner has added, so Google may refuse your account.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Good to know</h2>
+        <h3>The install option is missing</h3>
+        <p>
+          Links opened inside WhatsApp, Messenger, Instagram or Facebook often use a small built-in
+          browser that can’t install apps. Copy the address above into Safari or Chrome. Private and
+          Incognito tabs won’t work either.
+        </p>
+        <h3>Keep a backup</h3>
+        <p>
+          Your diary is only on your phone. Removing the app or clearing your browser’s data can erase
+          it. Now and then, open <strong>My targets → Export data</strong> and save the file. It is not
+          encrypted, so keep it private.
+        </p>
+        <h3>Moving to a new phone</h3>
+        <p>
+          Export on the old phone, install Portion on the new one, then choose
+          <strong>Import an existing Portion diary</strong> while creating your profile.
+        </p>
+        <h3>Internet and updates</h3>
+        <p>
+          After the first visit the diary also opens without internet. Updates arrive through the
+          website, so there is nothing to install again.
+        </p>
+      </section>
+      <p><a href="./setup.html">More about storage, privacy and sync</a></p>
+    </main>
+  </body>
+</html>

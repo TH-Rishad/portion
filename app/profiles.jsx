@@ -398,6 +398,11 @@ export function Profiles({ enter: open }) {
           {busy ? 'Working…' : create ? 'Create and open' : restore ? 'Restore diary' : 'Unlock diary'}
           <ArrowRight size={18} />
         </button>
+        {!installed() && (
+          <a className="help" href="./install.html">
+            Install on iPhone or Android
+          </a>
+        )}
         <a className="help" target="_blank" href="./setup.html" rel="noreferrer">
           Storage, privacy and setup
         </a>
@@ -466,6 +471,9 @@ export function Account() {
         <LockKeyhole size={17} />
         Lock and switch profiles
       </button>
+      <a href="./install.html" target="_blank" rel="noreferrer">
+        Install on iPhone or Android
+      </a>
       <a href="./setup.html" target="_blank" rel="noreferrer">
         Storage, privacy and setup
       </a>
