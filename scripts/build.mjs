@@ -37,8 +37,14 @@ await writeFile(
   'docs/sw.js',
   `const cache=${JSON.stringify(cache)}+'-'+self.registration.scope;
 const files=${JSON.stringify(files.filter((x) => !(x in reader)).map((x) => './' + x))};
-self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(files))));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('portion-')&&k.endsWith('-'+self.registration.scope)&&k!==cache).map(k=>caches.delete(k))))));
+const fetchNew=async f=>{const r=await fetch(f+'?v='+cache.slice(8,24),{cache:'reload'});if(!r.ok)throw Error(f);return r};
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const got=await Promise.all(files.map(async f=>[f,await fetchNew(f)]));
+ const c=await caches.open(cache);
+ await Promise.all(got.map(([f,r])=>c.put(f,r)));
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('portion-')&&k.endsWith('-'+self.registration.scope)&&k!==cache).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url);
  if(e.request.method!=='GET'||!url.href.startsWith(self.registration.scope))return;

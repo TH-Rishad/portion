@@ -62,6 +62,8 @@ npm run build
 npm start
 ```
 
+New releases reach open copies by themselves: an unused start screen reloads, and an open diary shows an **Update** button once the new version has downloaded.
+
 The build recreates `docs/` from `app/` and `public/`. Commit generated changes with their sources if using GitHub Pages. The tests cover calculations, reports, simulated sync, encrypted storage and profile separation. Live Google authorization requires your own OAuth setup.
 
 ## Hosting later

@@ -2240,3 +2240,11 @@ dialog {
     bottom: calc(90px + env(safe-area-inset-bottom));
   }
 }
+.updateNotice {
+  padding: 10px 10px 10px 15px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: var(--wash);
+  color: #165541;
+  font-size: 0.92rem;
+}
