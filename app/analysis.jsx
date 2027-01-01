@@ -9,10 +9,10 @@ import { Target, ChartColumn } from 'lucide-react'
 import { Header, Dates, Tabs, useApp, fmt, num, pretty } from './ui'
 import { labels, units, colors, date, target, report, dayTotal, defaults } from './model'
 import { WeightCard } from './goals'
+import { Progress } from './progress'
 export { Goals } from './goals'
 export function Reports() {
-  const { s, day, setDay, open, go } = useApp(),
-    [period, toggle] = useState(1),
+  const { s, day, setDay, open, go, reportView: period = 1, setReportView: toggle } = useApp(),
     [metric, choose] = useState(0),
     [avg, mode] = useState(1)
   const days = period
@@ -30,6 +30,23 @@ export function Reports() {
       yes: logged.includes(d),
     })),
     top = Math.max(...chart.flatMap((z) => [z.n, z.goal])) * 1.12
+  const views = (
+    <Tabs options={['Daily', 'Monthly', 'Progress']} value={period} onChange={toggle} />
+  )
+  if (period === 2)
+    return (
+      <>
+        <Header title="Reports">
+          <Dates />
+          <button className="btn" onClick={() => open({ type: 'goal' })}>
+            <Target />
+            Targets
+          </button>
+        </Header>
+        <div className="row tools">{views}</div>
+        <Progress />
+      </>
+    )
   return (
     <>
       <Header title="Reports">
@@ -40,7 +57,7 @@ export function Reports() {
         </button>
       </Header>
       <div className="row tools">
-        <Tabs options={['Daily', 'Monthly']} value={period} onChange={toggle} />
+        {views}
         <small>
           {logged.length} of {days.length} days logged
         </small>

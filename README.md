@@ -29,6 +29,12 @@ For example, log three sets of dumbbell bench press with 12, 10 and 8 reps. Afte
 
 Strength history shows the last eight training days per exercise, including your heaviest set, reps and training volume. The week starts on Monday. Reports show training days, sessions, minutes, sets, reps, external load multiplied by reps, and recorded rest. Steps are a separate daily total. Neither steps nor exercise entries change calorie targets. Activity is already part of the target estimate.
 
+## Water, measurements and progress
+
+Log water from the diary or Compact Today. Record neck, waist and bicep in centimetres under **Weekly measurements**. Each week, starting Monday, holds one entry, and saving again in the same week updates it.
+
+Open **Reports → Progress** to chart nutrients, weight, exercise and water against your targets, plus each measurement over 4 weeks, 3 months or 1 year. The dashed line is the target in effect on each date. Averages use days with entries. Exercise is compared by week. Set water and weekly exercise targets under **My targets**. Without one, water uses a 2,000 ml reference, and exercise uses your sessions multiplied by minutes if set.
+
 ## Add a day to an existing diary
 
 Under **Profile & storage → Import a day**, select a readable Portion JSON file and review the date, meals, amounts and steps. Select **Import selected** to add the checked items. Matching entries in the same meal are skipped and replacing a different step count requires a checkmark. Review similar food names before saving. This only adds selected food entries and their definitions, plus steps if selected. Use the full new-profile restore for workouts, targets and other settings. Keep exports outside the repository.
